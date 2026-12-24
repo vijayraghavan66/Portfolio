@@ -58,6 +58,38 @@
     ]
   },
   {
+    "slug": "last-saved",
+    "world": "harbour",
+    "film": "Open the case",
+    "title": "Last Saved 02:14",
+    "summary": "A detective game set inside a missing reporter’s laptop. Search her files, messages and logs, and work out what happened.",
+    "year": "2026",
+    "tech": [
+      "JavaScript",
+      "HTML",
+      "CSS",
+      "SVG",
+      "Web Audio"
+    ],
+    "problem": "I wanted a mystery with no menus and no narrator. You are given a stranger’s computer, and everything you learn comes from looking through it the way you would in real life.",
+    "contribution": "It is my own project. The desktop behaves like an operating system, and the story is told only through what is on it.",
+    "points": [
+      "A window manager with dragging, snapping, resizing, stacking and minimising",
+      "A file system with locked folders, a recycle bin and a command prompt that runs commands",
+      "Progress is saved in the browser, with hints and three endings"
+    ],
+    "links": [
+      {
+        "label": "Play the game",
+        "url": "https://vijayraghavan66.github.io/DetectiveGame/"
+      },
+      {
+        "label": "Its code on GitHub",
+        "url": "https://github.com/vijayraghavan66/DetectiveGame"
+      }
+    ]
+  },
+  {
     "slug": "sample-api",
     "world": "lanes",
     "sample": true,
@@ -68,27 +100,6 @@
       "Java",
       "REST APIs",
       "SQL"
-    ],
-    "problem": "Say what was slow, broken or missing before this project. Two or three plain sentences are enough.",
-    "contribution": "Say what you built yourself, and what others did if it was a team project.",
-    "points": [
-      "The first decision worth explaining",
-      "The hardest part, and how you solved it",
-      "What you would do differently next time"
-    ],
-    "links": []
-  },
-  {
-    "slug": "sample-web",
-    "world": "web",
-    "sample": true,
-    "title": "Sample Web App",
-    "summary": "One sentence on what it does and who it is for.",
-    "year": "2026",
-    "tech": [
-      "JavaScript",
-      "Three.js",
-      "CSS"
     ],
     "problem": "Say what was slow, broken or missing before this project. Two or three plain sentences are enough.",
     "contribution": "Say what you built yourself, and what others did if it was a team project.",

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en" class="loading">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{{title}} | Vijay Raghavan</title>
+    <meta name="description" content="{{summary}}" />
+    {{robots}}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <noscript><style>#load { display: none !important; } .loading { overflow: auto !important; } .loading #bar { opacity: 1 !important; }</style></noscript>
+    <script type="module" src="/src/last-saved/main.ts"></script>
+  </head>
+  <body class="project film case" data-film="film">
+    <a class="skip" href="#main">Skip to content</a>
+    <div id="load" role="status"><p class="step">Loading Last Saved 02:14</p></div>
+    <header id="bar">
+      <a class="wordmark" href="%BASE_URL%">Vijay Raghavan</a>
+      <p class="status" aria-hidden="true"></p>
+      <nav aria-label="Main"><a href="%BASE_URL%#work">All projects</a></nav>
+    </header>
+    <canvas id="server" aria-hidden="true"></canvas>
+    <main id="main">
+      <section class="cover" data-t="0">
+        <h1 class="say">Last Saved <span>02:14</span></h1>
+        <div class="facts"><p class="lead">{{summary}}</p><p class="links"><a href="https://github.com/vijayraghavan66/DetectiveGame">Its code on GitHub</a></p><p class="actions begin"><a class="btn main" href="https://vijayraghavan66.github.io/DetectiveGame/">Play the game</a><a class="btn" href="#fire">Open the case</a></p></div>
+      </section>
+      <section class="beat" id="fire" data-t="1"><div><div class="in"><h2>Pier 9 burns</h2><p>The alarm comes at five past midnight. By morning the warehouse is a shell, and the first report blames an old fuse box.</p></div></div></section>
+      <section class="beat" data-t="2"><div><div class="in"><h2>Then the reporter is gone</h2><p>Mara Venn was writing about the fire. She told a friend it was no accident. Nobody has heard from her since 18 December.</p></div></div></section>
+      <section class="beat" data-t="3"><div><div class="in"><h2>Her laptop is still on</h2><p>It is Christmas Eve. They found it under a sofa cushion, still plugged in, and handed it to you.</p></div></div></section>
+      <section class="beat" data-t="4"><div><div class="in"><h2>Someone was here first</h2><p>Somebody was inside this machine after she left. The last thing it saved was at 02:14.</p></div></div></section>
+      <section class="beat" id="desktop" data-t="5"><div><div class="in"><h2>A whole desktop, made by hand</h2><p>The game is a working computer from the early 2000s. The scenery, the icons and every window are drawn and coded for it, with no framework and no library.</p><div class="actions js"><button type="button" class="btn" id="apart" aria-pressed="false">Put it back together</button></div></div></div></section>
+      <section class="beat" data-t="6"><div><div class="in"><h2>Every window can hide something</h2><p>Messages, saved web pages, files and a command prompt. They drag, snap, resize and stack like the real thing. <span class="mouse">Try moving one.</span></p></div></div></section>
+      <section class="beat" id="board" data-t="7"><div><div class="in"><h2>Four questions</h2><p>She wrote them on the board in ink that only shows under a torch. Move it across the board to find them.</p><p class="now js" role="status">0 of 4 found</p><div class="actions js" role="group" aria-label="Point the torch at a question"><button type="button" class="btn small" data-ask="0">First</button><button type="button" class="btn small" data-ask="1">Second</button><button type="button" class="btn small" data-ask="2">Third</button><button type="button" class="btn small" data-ask="3">Fourth</button></div><ol class="plain asked"><li>Who set the fire?</li><li>Who paid for it?</li><li>Who sold Mara out?</li><li>Where is she now?</li></ol></div></div></section>
+      <section class="beat" id="play" data-t="8"><div><div class="in"><h2>Now it’s your case</h2><p>Sixteen clues, three endings, ten to fifteen minutes. It runs in your browser, saves as you go, and works on a phone.</p><p class="actions"><a class="btn main" href="https://vijayraghavan66.github.io/DetectiveGame/">Play Last Saved 02:14</a></p></div></div></section>
+      <div class="tale" id="facts">
+        <section data-t="9"><h2>The idea</h2><p>{{problem}}</p></section>
+        <section><h2>What I built</h2><p>{{contribution}}</p><ul class="points">{{points}}</ul></section>
+        <section><h2>Built with</h2><p>{{tech}}</p></section>
+        <section><h2>About this page</h2><p>The harbour and the flat were made for this page. The screens are pictures of the real game. The story and everyone in it are fictional, and nothing here gives the answer away.</p></section>
+        <section><h2>Year</h2><p>{{year}}</p></section>
+      </div>
+      <a class="onward" data-t="10" href="%BASE_URL%work/{{nextSlug}}.html"><span>Next project</span><b>{{nextTitle}}</b></a>
+    </main>
+  </body>
+</html>

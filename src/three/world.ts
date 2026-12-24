@@ -1,7 +1,7 @@
 import { BufferAttribute, BufferGeometry, Color, Matrix4, Points, ShaderMaterial, Vector2, Vector4 } from 'three'
 
 /** Shapes a project's world can take. Set `world` in content/projects.json. */
-export const KINDS = ['voice', 'candles', 'lanes', 'web', 'stack', 'loop'] as const
+export const KINDS = ['voice', 'candles', 'lanes', 'web', 'stack', 'loop', 'harbour'] as const
 const ease = (t: number) => t * t * t * (t * (6 * t - 15) + 10), clamp = (v: number) => Math.min(1, Math.max(0, v))
 
 /** Every project opens into a place of its own, made of the dots its drive breaks into. One cloud plays all of them, so moving to the next project reshapes the same dots. */
@@ -103,16 +103,35 @@ const vertexShader = `
     float a = r.x * 6.28318, b = r.y * 6.28318, t = 0.13 + 0.03 * sin(a * 6.0 - time * 2.0); vec3 p = vec3((0.72 + t * cos(b)) * cos(a), (0.72 + t * cos(b)) * sin(a), t * sin(b)); float run = pow(fract(r.x * 2.0 - time * 0.22), 10.0);
     if (r.z < 0.5) return vec4(p.x - 0.42, p.y, p.z, run); return vec4(p.x + 0.42, p.z, p.y, run);
   }
-  vec4 shape(float k, vec4 r) { if (k < 0.5) return voice(r); if (k < 1.5) return candles(r); if (k < 2.5) return lanes(r); if (k < 3.5) return web(r); if (k < 4.5) return stack(r); return loop(r); }
+  /* Last Saved 02:14: a warehouse burns across the water while the lighthouse keeps turning */
+  vec4 harbour(vec4 r) {
+    vec3 lamp = vec3(-1.02, 0.66, -0.30); float th = time * 0.5, sea = -0.52;
+    if (r.z < 0.36) { /* the water, and the fire running down it */
+      vec2 g = vec2(r.x * 2.0 - 1.0, r.y); float z = mix(-0.75, 1.05, g.y); if (r.w < 0.8) z = (floor(z * 26.0) + 0.5) / 26.0; float x = g.x * 2.05, y = sea + 0.016 * sin(x * 7.0 + time * 1.1 + z * 5.0) + 0.012 * sin(z * 15.0 - time * 1.6 + x * 3.0); float glow = exp(-pow((x - 0.88) / 0.42, 2.0)) * smoothstep(-0.5, -0.2, z) * (0.35 + 0.65 * step(0.0, sin(z * 40.0 + sin(x * 9.0 + time) * 2.0 - time * 2.2)));
+      shade = 0.26 + glow * 0.9; grain = 0.85; return vec4(x, y, z, glow > 0.18 ? glow : -0.9); }
+    if (r.z < 0.47) { /* the lighthouse */
+      float a = r.x * 6.28318, k = r.y, q = mix(0.135, 0.078, k), y = mix(sea, 0.58, k); if (r.w < 0.12) { q = 0.10 * sqrt(r.y); y = 0.75 - r.y * 0.05; } else if (r.w < 0.22) { q = 0.105; y = 0.585; } float band = step(0.5, fract(k * 2.5)); shade = (r.w < 0.22 ? 0.9 : mix(1.0, 0.32, band)) * (0.35 + 0.65 * max(0.0, dot(vec2(cos(a), sin(a)), normalize(vec2(0.75, 0.65))))); grain = 0.85; return vec4(lamp.x + cos(a) * q, y, lamp.z + sin(a) * q, -0.25); }
+    if (r.z < 0.485) { vec3 d = normalize(vec3(r.xyw) - 0.5) * 0.035; return vec4(lamp + d, 0.35); }
+    if (r.z < 0.62) { /* its beam */
+      float side = fract(r.z * 700.0) < 0.5 ? 1.0 : -1.0, d = pow(r.x, 0.7) * 2.3, w = 0.018 + d * 0.085, a = r.y * 6.28318, q = sqrt(r.w) * w; vec3 f = vec3(cos(th), 0.0, sin(th)) * side, u = vec3(-f.z, 0.0, f.x); shade = 0.62 * (1.0 - r.x) + 0.05; grain = 0.8; return vec4(lamp + f * d + u * cos(a) * q + vec3(0.0, sin(a) * q, 0.0), 0.0); }
+    if (r.z < 0.80) { /* the warehouse, with its windows blown out */
+      float x = r.x, top = 0.40 - 0.20 * exp(-pow((x - 0.55) / 0.13, 2.0)) + 0.03 * sin(x * 23.0), y = r.y * top; bool front = r.w < 0.72; float hot = 0.0; if (front) { vec2 c = vec2(fract(x * 8.0) - 0.5, y); float hole = step(abs(c.x), 0.24) * max(step(0.06, y) * step(y, 0.16), step(0.23, y) * step(y, 0.32)); hot = hole; shade = mix(0.42, 1.0, hole); } else shade = 0.30;
+      grain = 0.85; float flick = 0.75 + 0.25 * sin(time * 9.0 + floor(x * 8.0) * 2.0); return vec4(0.30 + x * 1.16, sea + 0.07 + y, front ? -0.10 : -0.10 - fract(r.w * 41.0) * 0.36, hot > 0.5 ? flick : 0.22); }
+    if (r.z < 0.83) { shade = 0.45; float n = floor(r.x * 15.0); return r.w < 0.5 ? vec4(0.24 + n * 0.091, sea + 0.06 * r.y, 0.02, -0.5) : vec4(0.20 + r.x * 1.36, sea + 0.065, 0.04 - r.y * 0.6, -0.5); }
+    /* fire, and what it throws up */
+    float k = fract(r.y + time * (0.22 + 0.24 * r.w)), x = r.x, tall = r.z > 0.98 ? 1.25 : (0.30 + 0.34 * fract(sin(floor(x * 17.0) * 91.7) * 43.7)) * (0.55 + 0.45 * sin(3.1416 * x)); shade = pow(1.0 - k, 1.3) * 0.95; grain = r.z > 0.98 ? 0.9 : 1.25 - 0.5 * k;
+    return vec4(0.36 + x * 1.04 + sin(time * 2.1 + k * 6.0 + x * 20.0) * 0.035 * k + k * k * 0.16, sea + 0.24 + k * tall, -0.28 + (r.w - 0.5) * 0.22, 1.0 - 0.35 * k);
+  }
+  vec4 shape(float k, vec4 r) { if (k < 0.5) return voice(r); if (k < 1.5) return candles(r); if (k < 2.5) return lanes(r); if (k < 3.5) return web(r); if (k < 4.5) return stack(r); if (k < 5.5) return loop(r); return harbour(r); }
   void main() {
     vec4 s = shape(now, seed); float lit = shade, size = grain; shade = grain = 1.0; float air = 0.0;
     if (morph < 1.0) { float m = ez(morph * 1.5 - seed.w * 0.5); air = sin(3.1416 * m); vec4 o = shape(was, seed); s = mix(o, s, m); lit = mix(shade, lit, m); size = mix(grain, size, m); float c = cos(air * 1.6), d = sin(air * 1.6); s.xz = mat2(c, d, -d, c) * s.xz; s.xyz *= 1.0 + air * (seed.z - 0.2) * 1.3; }
     /* the camera: a slow walk around it, led by the hand and by the reading */
-    bool him = now < 0.5; float a = him ? 0.10 * sin(time * 0.23) + lean.x * 0.18 + tell * 0.35 : time * (now < 1.5 ? 0.0 : 0.13) + lean.x * 0.4 + tell * 1.1 + (now > 0.5 && now < 1.5 ? -0.5 + 0.10 * sin(time * 0.2) - tell * 0.8 : 0.0), b = (him ? 0.02 : now < 1.5 ? 0.13 : 0.30) + lean.y * (him ? 0.06 : 0.16) + tell * (him ? 0.05 : 0.22), ca = cos(a), sa = sin(a), cb = cos(b), sb = sin(b);
+    bool him = now < 0.5, sea = now > 5.5; float a = sea ? 0.16 * sin(time * 0.17) + lean.x * 0.22 - tell * 0.35 : him ? 0.10 * sin(time * 0.23) + lean.x * 0.18 + tell * 0.35 : time * (now < 1.5 ? 0.0 : 0.13) + lean.x * 0.4 + tell * 1.1 + (now > 0.5 && now < 1.5 ? -0.5 + 0.10 * sin(time * 0.2) - tell * 0.8 : 0.0), b = (him ? 0.02 : sea ? 0.13 : now < 1.5 ? 0.13 : 0.30) + lean.y * (him ? 0.06 : 0.16) + tell * (him ? 0.05 : 0.22), ca = cos(a), sa = sin(a), cb = cos(b), sb = sin(b);
     vec3 p = s.xyz; p.xz = vec2(p.x * ca + p.z * sa, p.z * ca - p.x * sa); p.yz = vec2(p.y * cb - p.z * sb, p.z * cb + p.y * sb);
     /* on a phone it stands in the room between the top bar and the title, however much there is */
-    float roof = 1.0 - 128.0 / view.y, room = words.y > -1.5 ? roof - words.y : 1.1; float near = 3.6 / (3.6 - p.z), unit = (phone > 0.5 ? min(view.x * 0.40, room * view.y * 0.24) : min(view.x * 0.24, view.y * 0.36)) * (1.0 + tell * 0.35);
-    vec2 mid = phone > 0.5 ? vec2(0.0, clamp(roof - room * 0.5, 0.1, 0.6)) : vec2(mix(0.24, 0.46, tell), mix(0.14, 0.0, tell)), q = mid + p.xy * near * unit * 2.0 / view;
+    float roof = 1.0 - 128.0 / view.y, room = words.y > -1.5 ? roof - words.y : 1.1; float near = 3.6 / (3.6 - p.z), unit = (phone > 0.5 ? min(view.x * 0.40, room * view.y * 0.24) : min(view.x * 0.24, view.y * 0.36)) * (1.0 + tell * 0.35) * (sea && phone > 0.5 ? 0.80 : 1.0);
+    vec2 mid = phone > 0.5 ? vec2(0.0, clamp(roof - room * 0.5, 0.1, 0.6)) : vec2(mix(0.24, 0.46, tell), mix(sea ? 0.22 : 0.14, 0.0, tell)), q = mid + p.xy * near * unit * 2.0 / view;
     /* the hand parts the dots; a touch rings through them */
     vec2 asp = vec2(view.x / view.y, 1.0), d = (q - at) * asp; float l = length(d); q += d / max(l, 0.001) / asp * exp(-l * l / 0.02) * 0.045;
     float f = length((q - touch) * asp) - wave * 1.5, ring = exp(-f * f / 0.012) * exp(-wave * 1.4) * step(wave, 4.0); q += normalize((q - touch) * asp + 0.0001) / asp * ring * 0.05;

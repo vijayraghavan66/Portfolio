@@ -9,6 +9,8 @@ Six projects show together on the homepage. Pointing at one slides its drive out
 
 Thozha has a page of its own instead: a film you scroll through. Someone asks a laptop for a snake game, and the request is followed through the keyboard and the motherboard into a city inside the chip, where a crew plans, waits for approval, builds, fails a check, fixes it and sends the finished game back. The game at the end can be played. After the film comes a walk through the app: ten stops, from the voice to what is still upcoming, each with something to try. *Contents* in the bar goes straight to any of them.
 
+Last Saved 02:14 has one too: the night of the fire, the reporter's flat, her laptop, and then inside its screen. It must never give away the game's answers, so check new pictures or words for clues. A project gets its own page when `src/<slug>/page.html` exists; name its main film chunk in `data-film` on the body.
+
 Everything about projects lives in [`content/projects.json`](content/projects.json). The server has six drive bays, so list up to six projects. The homepage, one page per
 project, and the resume are all written from it. Copy an entry, change the words, and delete the samples.
 
@@ -42,6 +44,7 @@ npm test           # browser tests against the preview build
 | The projects' own places | `src/three/world.ts` |
 | Thozha's film | `src/thozha/`: `page.html` (the words; `data-t` ties each part to a moment), `journey.ts` (camera, scroll, cuts), `room.ts`, `person.ts` (the person at the desk, from `public/asker.bin`), `mainboard.ts`, `city.ts` (the three places), `kit.ts` (the crew and camera paths), `snake.ts` (the game and the laptop's screen). `public/asker.bin` and `crew.bin` are made from the ThozhaWebsite figure (MakeHuman, CC0) |
 | Thozha's walk through | `src/thozha/tour.ts` (the row of stops and its cameras, one set for upright phones), `stops.ts` (what each stop shows and does, and the example sentences), `desk.ts` (the pictures on its screens), `walk.ts` (its words and buttons). The words themselves are in `page.html` |
+| Last Saved 02:14 | `src/last-saved/`: `page.html` (the words and `data-t` moments), `film.ts` (camera, scroll, cuts), `harbour.ts`, `flat.ts` (desk, torch, evidence board), `screen.ts` (the game's desktop in layers). `public/case/` holds pictures taken from the live game. On the home page it is `harbour` in `src/three/world.ts` |
 | The server | `src/three/server.ts` (model), `board.ts` (circuit traces and data), `film.ts` (reflection, focus, glow), `die.ts` (the AI chip), `readout.ts` (the front display), `poses.ts` (one camera shot per section), `stage.ts` (scroll, light, pointer) |
 
 `pfp2.jpg` is the earlier profile photo and stays at the repository root. The photo in About is `public/portrait.webp`.
