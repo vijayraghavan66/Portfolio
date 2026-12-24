@@ -13,7 +13,7 @@
       "WebSockets"
     ],
     "problem": "An assistant that can act on your devices is only useful if you can trust it. Thozha takes a request on the phone, works on it on the Mac, and shows what it did.",
-    "contribution": "Thozha is built on OpenJarvis, an open-source project from Stanford. My work is the Android app, and the link that lets the phone and the Mac work together.",
+    "contribution": "My work is the Android app, and the link that lets the phone and the Mac work together.",
     "points": [
       "Live voice calls, streamed from the Mac to the phone",
       "Actions that matter wait for approval on the phone",

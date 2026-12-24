@@ -3,7 +3,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { floorplan } from '../three/die'
 import { Kit } from '../three/server'
 import { canvas, type as face } from '../three/textures'
-import { CHEER, clamp, Crew, during, HUE, IDLE, lanes, loadCrew, seeded, smooth, WATCH, WORK, type Key } from './kit'
+import { CHEER, clamp, Crew, during, HUE, IDLE, lanes, loadCrew, seeded, smooth, WATCH, WORK, type Key, type Vat } from './kit'
 import { COLS, ROWS, Snake } from './snake'
 
 const S = 1.05, HW = (COLS * S) / 2, HD = (ROWS * S) / 2, cx = (i: number) => (i - (COLS - 1) / 2) * S, cz = (j: number) => (j - (ROWS - 1) / 2) * S, GATE = -14.5, ROAD = 4, DEPOT = -25
@@ -94,8 +94,9 @@ export class City {
     const key = new DirectionalLight('#ffe3c8', 2.3); key.position.set(-24, 30, 17); key.castShadow = true; key.shadow.mapSize.setScalar(small ? 1536 : 2560); Object.assign(key.shadow.camera, { left: -30, right: 24, top: 20, bottom: -20, near: 4, far: 80 }); key.shadow.bias = -0.0005; key.shadow.normalBias = 0.04; key.shadow.radius = 3
     const rim = new DirectionalLight('#ff9a66', 0.5); rim.position.set(10, 9, -30); s.add(key, rim, new HemisphereLight('#aeb9c9', '#2a1710', 0.42)); this.box(-1)
   }
+  vat!: Vat
   async load(url: string) {
-    this.crew = new Crew(await loadCrew(url), this.n, new RoundedBoxGeometry(0.34, 0.26, 0.34, 2, 0.03), new MeshStandardMaterial({ color: '#7d9a7c', roughness: 0.45, envMap: this.env }), this.env); this.scene.add(this.crew.mesh, this.crew.loads); this.settle(4.6)
+    this.crew = new Crew((this.vat = await loadCrew(url)), this.n, new RoundedBoxGeometry(0.34, 0.26, 0.34, 2, 0.03), new MeshStandardMaterial({ color: '#7d9a7c', roughness: 0.45, envMap: this.env }), this.env); this.scene.add(this.crew.mesh, this.crew.loads); this.settle(4.6)
   }
   /** Which tiles are down, which walls are up. */
   private box(p: number, wall = 0, gap = 0) {

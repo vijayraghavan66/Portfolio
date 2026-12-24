@@ -44,7 +44,7 @@ export function lanes(path: [number, number][], n: number, pitch: number, half: 
   return { g, metal: new MeshStandardMaterial({ color: '#a0643f', metalness: 1, roughness: 0.36, envMap: env, side: DoubleSide }), light: new ShaderMaterial({ side: DoubleSide, transparent: true, depthWrite: false, blending: AdditiveBlending, uniforms: { ...u, hue: { value: new Color(hue) }, len: { value: pitch * 110 } }, vertexShader: 'attribute vec3 run; varying vec3 vR; varying float vZ; void main() { vR = run; vec4 p = modelViewMatrix * vec4(position + vec3(0.0, 0.002, 0.0), 1.0); vZ = -p.z; gl_Position = projectionMatrix * p; }', fragmentShader: 'uniform float time, gain, len; uniform vec3 hue; varying vec3 vR; void main() { float p = fract(vR.x / len - time * (0.35 + 0.35 * vR.z) + vR.z * 9.0), on = pow(p, 14.0) * smoothstep(1.0, 0.98, p); gl_FragColor = vec4(mix(hue, vec3(1.0, 0.86, 0.7), on * on) * on * 4.5 * gain, 1.0); }' }) }
 }
 
-type Vat = { verts: number; frames: number; clips: number; g: BufferGeometry; pos: DataTexture; nor: DataTexture }
+export type Vat = { verts: number; frames: number; clips: number; g: BufferGeometry; pos: DataTexture; nor: DataTexture }
 export async function loadCrew(url: string): Promise<Vat> {
   const b = await (await fetch(url)).arrayBuffer(), [verts, faces, frames, clips] = new Uint32Array(b, 0, 4); let o = 16
   const index = new Uint16Array(b.slice(o, o + faces * 6)); o += faces * 6 + ((faces * 3) % 2 ? 2 : 0); const n = verts * frames * clips, p = new Int16Array(b.slice(o, o + n * 6)); o += n * 6; const m = new Int8Array(b, o, n * 3); o += n * 3; const part = new Uint8Array(b, o, verts)
