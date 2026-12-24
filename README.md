@@ -1,11 +1,11 @@
 # Vijay Raghavan: portfolio
 
-A dark portfolio site for a backend developer. It opens on a portrait made of fine dots, which pours into a 3D server as you scroll; the server is then taken apart to show the skills. Built with Vite, TypeScript and Three.js.
+A dark portfolio site for a backend developer. The loading screen is a line of dots that opens into a portrait and a name, which pour into a 3D server as you scroll; the server is then taken apart to show the skills. Built with Vite, TypeScript and Three.js.
 Home: <https://vijayraghavan66.github.io/Portfolio/>
 
 ## Add your projects
 
-Six projects show together on the homepage. Pointing at one slides its drive out; clicking opens it in place, and "Full page" leads to its own page.
+Six projects show together on the homepage. Pointing at one slides its drive out; clicking breaks it into dots that form a place of its own, and "Full page" leads to the same thing at its own address.
 
 Everything about projects lives in [`content/projects.json`](content/projects.json). The server has six drive bays, so list up to six projects. The homepage, one page per
 project, and the resume are all written from it. Copy an entry, change the words, and delete the samples.
@@ -14,6 +14,7 @@ project, and the resume are all written from it. Copy an entry, change the words
 | --- | --- |
 | `slug` | The page address: `work/<slug>.html` |
 | `sample` | Remove this line for a real project. It adds the "Sample" label and hides the page from search engines |
+| `world` | The shape its dots take: `voice`, `candles`, `lanes`, `web`, `stack` or `loop` |
 | `links` | `[{ "label": "GitHub", "url": "https://..." }]` |
 | `image` | Optional screenshot: put it in `public/` and write its file name. Describe it in `imageAlt` |
 
@@ -33,6 +34,8 @@ npm test           # browser tests against the preview build
 | Skills | `index.html` (the server labels and the list in About) and `resume.html` |
 | Colours, type, layout | `src/styles.css` |
 | The opening portrait | `src/three/portrait.ts`, drawn from `public/portrait-tone.webp` and `portrait-edge.webp` |
+| The loading screen and the opening | `src/three/wait.ts` and `dots.ts` (the line and its words), `portrait.ts` (how they become the face and the name) |
+| The projects' own places | `src/three/world.ts` |
 | The server | `src/three/server.ts` (model), `board.ts` (circuit traces and data), `film.ts` (reflection, focus, glow), `die.ts` (the AI chip), `readout.ts` (the front display), `poses.ts` (one camera shot per section), `stage.ts` (scroll, light, pointer) |
 
 `pfp2.jpg` is the earlier profile photo and stays at the repository root. The photo in About is `public/portrait.webp`.

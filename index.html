@@ -31,7 +31,6 @@
     </header>
     <div id="load" aria-hidden="true">
       <p class="step">GET /</p>
-      <p class="name"><span class="fit name">Vijay Raghavan</span></p>
     </div>
     <canvas id="server" aria-hidden="true"></canvas>
 
@@ -112,11 +111,16 @@
       <article class="sheet">
         <header><p class="where"></p><button type="button" data-go="close">Close</button></header>
         <div class="page" tabindex="-1">
-          <h2 id="case-title" class="say"></h2>
-          <p class="lead"></p>
-          <h3>The problem</h3><p class="problem"></p>
-          <h3>My contribution</h3><p class="did"></p>
-          <h3>Built with</h3><p class="with"></p>
+          <div class="cover">
+            <h2 id="case-title" class="say"></h2>
+            <div class="facts"><p class="lead"></p><p class="links out"></p></div>
+          </div>
+          <div class="tale">
+            <section><h3>The problem</h3><p class="problem"></p></section>
+            <section><h3>My contribution</h3><p class="did"></p><ul class="points"></ul></section>
+            <section><h3>Built with</h3><p class="with"></p></section>
+          </div>
+          <button type="button" class="onward" data-go="1"><span>Next project</span><b></b></button>
         </div>
         <footer class="links"><button type="button" data-go="-1">Previous</button><button type="button" data-go="1">Next</button><a id="case-page">Full page</a></footer>
       </article>

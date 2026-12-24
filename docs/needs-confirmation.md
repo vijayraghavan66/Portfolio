@@ -4,8 +4,9 @@ Checked on 24 December 2026 against the old live site and the public repositorie
 
 | Item | What the site says now | Why it needs you |
 | --- | --- | --- |
-| **Repository visibility** | The site is offline (404) | The repository became private on 24 December 2026 (01:43 UTC) and GitHub Pages is now off. A free GitHub account needs a public repository for Pages. After making it public, set Settings > Pages to the `gh-pages` branch, root folder. |
-| Projects | Six entries marked "Sample" | Replace them in `content/projects.json` before publishing. |
+| Thozha | Built on OpenJarvis, an open-source project from Stanford; your work described as the Android app and the link between phone and Mac | Taken from the repository's history. Correct it if your part was bigger or different. |
+| PaperTrade | "I built the trading engine and its API in Python, and the dashboard". Links to the `TradingThing` repository | I took `TradingThing` to be the paper trading app you meant. No live demo was found for either project, so the links go to GitHub. |
+| Other projects | Four entries marked "Sample" | Replace them in `content/projects.json` when you are ready. |
 | AI | "Building with AI" in the skills, "building with AI tools" on the resume | You said you like using AI. Add the tools you really use, such as an assistant or an API. |
 | Role | Java Backend Developer | The old site said "Full Stack Developer" in the hero and "Java Backend Developer" in the title and footer. |
 | Education dates | None shown | The old site had no dates for Vidya Mandir Estancia or Zoho Schools of Technology. |

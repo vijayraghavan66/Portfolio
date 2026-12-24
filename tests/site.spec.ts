@@ -12,7 +12,7 @@ const stage = (page: Page) => page.evaluate(() => { const s = (window as any).st
 const pages = ['', 'resume.html', ...projects.map((p) => `work/${p.slug}.html`)]
 
 const centre = (page: Page, sel: string) => page.evaluate((q) => { document.documentElement.style.scrollBehavior = 'auto'; const r = document.querySelector(q)!.getBoundingClientRect(); scrollTo(0, r.top + scrollY + r.height / 2 - innerHeight / 2) }, sel)
-const live = async (page: Page, url = '?debug') => { await page.goto(url); await page.locator('html.live').waitFor() }
+const live = async (page: Page, url = '?debug') => { await page.goto(url); await page.locator('html.live:not(.playing, .loading)').waitFor() }
 const spot = (page: Page, what: 'power' | 'lid') => page.evaluate((w) => { const s = (window as any).stage, o = w === 'power' ? s.server.hit : s.server.lid, v = o.getWorldPosition(s.camera.position.clone()).project(s.camera); return { x: ((v.x + 1) / 2) * innerWidth, y: ((1 - v.y) / 2) * document.querySelector('#server')!.clientHeight } }, what)
 
 test('scrolling works the server: lid, cable', async ({ page }) => {
@@ -35,9 +35,9 @@ test('the power button in 3D and the one on the page both work', async ({ page }
 test('words stay readable: nothing bright behind any line of text', async ({ page }) => {
   test.slow(); await live(page); await page.waitForTimeout(3500)
   for (const q of ['.hero', '#land', ...[1, 2, 3, 4, 5].map((i) => `#skills .stop:nth-child(${i})`), '#work', '#contact', '#case']) {
-    if (q === '#case') { await centre(page, '#work'); await page.locator('.bay').nth(3).click(); await page.waitForTimeout(700) } else await centre(page, q)
+    if (q === '#case') { await centre(page, '#work'); await page.locator('.bay').nth(3).click(); await page.waitForTimeout(3500) } else await centre(page, q)
     if (q === '#contact') await page.evaluate(() => scrollTo(0, 1e6)); await page.waitForTimeout(1100)
-    const boxes = await page.evaluate((s) => [...document.querySelectorAll(`${s} :is(.lead,.say,.words p,.map dt,.map dd,.intro-row p,.links a,.links button,.bay h3,.bay span,.mail a,h1,.sheet h3,.sheet p)`)].map((e) => { const r = document.createRange(); r.selectNodeContents(e); return { t: e.textContent, big: parseFloat(getComputedStyle(e).fontSize) >= 24, r: [...r.getClientRects()].filter((x) => x.width > 9).map((x) => [x.left, x.top, x.width, x.height]) } }), q)
+    const boxes = await page.evaluate((s) => [...document.querySelectorAll(`${s} :is(.lead,.say,.words p,.map dt,.map dd,.intro-row p,.links a,.links button,.bay h3,.bay span,.mail a,h1,.cover p)`)].map((e) => { const r = document.createRange(); r.selectNodeContents(e); return { t: e.textContent, big: parseFloat(getComputedStyle(e).fontSize) >= 24, r: [...r.getClientRects()].filter((x) => x.width > 9).map((x) => [x.left, x.top, x.width, x.height]) } }), q)
     await page.addStyleTag({ content: '.bare > :not(#server) { visibility: hidden !important }' }); await page.evaluate(() => document.body.classList.add('bare'))
     const img = (await page.screenshot({ scale: 'css' })).toString('base64'); await page.evaluate(() => document.body.classList.remove('bare'))
     const low = await page.evaluate(async ({ img, boxes }) => {
@@ -81,14 +81,14 @@ test('a project opens in place with one click, and closes by button, Escape and 
   const bad = watch(page); await live(page); await centre(page, '#work'); const y = await page.evaluate(() => scrollY), box = page.locator('#case')
   await page.locator('.bay').nth(1).click(); await expect(box).toBeVisible(); await expect(page.locator('#case-title')).toHaveText(projects[1].title)
   await expect.poll(async () => (await stage(page)).bay[1]).toBeGreaterThan(1.3)
-  await box.getByRole('button', { name: 'Next' }).click(); await expect(page.locator('#case-title')).toHaveText(projects[2].title); expect(page.url()).toContain(`#work/${projects[2].slug}`)
+  await box.getByRole('button', { name: 'Next', exact: true }).click(); await expect(page.locator('#case-title')).toHaveText(projects[2].title); expect(page.url()).toContain(`#work/${projects[2].slug}`)
   await box.getByRole('button', { name: 'Previous' }).click(); await expect(page.locator('#case-title')).toHaveText(projects[1].title)
   await box.getByRole('button', { name: 'Close' }).click(); await expect(box).toBeHidden(); expect(await page.evaluate(() => scrollY)).toBe(y)
   await page.locator('.bay').nth(4).press('Enter'); await expect(page.locator('#case-title')).toHaveText(projects[4].title); await page.keyboard.press('Escape'); await expect(box).toBeHidden(); await expect(page.locator('.bay').nth(4)).toBeFocused()
   await page.locator('.bay').nth(5).click(); await expect(box).toBeVisible(); await page.goBack(); await expect(box).toBeHidden()
   await page.goto(`?debug#work/${projects[3].slug}`); await page.reload(); await expect(page.locator('#case-title')).toHaveText(projects[3].title)
   await page.locator('#case-page').click(); await expect(page.locator('h1')).toContainText(projects[3].title)
-  await page.locator('.next').click(); await expect(page.locator('h1')).toContainText(projects[4].title)
+  await page.locator('.onward').click(); await expect(page.locator('h1')).toContainText(projects[4].title)
   expect(bad).toEqual([])
 })
 
@@ -113,14 +113,14 @@ test('the portrait gathers, parts around the pointer, and pours into the server'
   await centre(page, '#land'); await expect.poll(async () => (await dots()).seen).toBe(false); expect(bad).toEqual([])
 })
 
-test('the loading screen fills the name, hands over to the page in place, and leaves nothing to load', async ({ page }) => {
+test('the loading screen is made of dots, becomes the face and the name, and leaves nothing to load', async ({ page }) => {
   const bad = watch(page); await page.goto('?debug'); const html = page.locator('html'); await expect(html).toHaveClass(/loading/); await expect(page.locator('#load')).toBeVisible()
-  const at = (q: string) => page.evaluate((s) => { const r = document.querySelector(s)!.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round) }, q)
-  await page.locator('#load.set').waitFor(); expect(await at('#load .dim')).toEqual(await at('.hero span.fit'))
-  await page.locator('html.live').waitFor(); await expect(html).not.toHaveClass(/loading|opening/); await expect(page.locator('#load')).toBeHidden()
+  await expect(page.locator('#load canvas')).toHaveCount(1); await expect(page.locator('.step')).toContainText('GET /')
+  await page.locator('html.live').waitFor(); await expect(html).not.toHaveClass(/loading|opening|playing/, { timeout: 9000 }); await expect(page.locator('#load')).toBeHidden()
   const late: string[] = []; page.on('request', (r) => late.push(r.url())); const made = () => page.evaluate(() => { const i = (window as any).stage.renderer.info; return [i.programs.length, i.memory.geometries, i.memory.textures] }), a = await made()
   for (const q of ['#land', ...[1, 2, 3, 4, 5].map((i) => `#skills .stop:nth-child(${i})`), '#work', '#about', '#contact']) { await centre(page, q); await page.waitForTimeout(500) }
-  expect(await made()).toEqual(a); expect(late).toEqual([]); expect(bad).toEqual([])
+  await centre(page, '#work'); await page.locator('.bay').first().click(); await page.waitForTimeout(2600); expect(await page.evaluate(() => (window as any).stage.world.dive)).toBe(1); await page.locator('.sheet footer [data-go="1"]').click(); await page.waitForTimeout(2200); await page.keyboard.press('Escape'); await page.waitForTimeout(1500)
+  for (const [i, n] of (await made()).entries()) expect(n).toBeLessThanOrEqual(a[i]); expect(late).toEqual([]); expect(bad).toEqual([])
 })
 
 test('the loading screen lets go even if the 3D never arrives', async ({ page }) => {
@@ -187,4 +187,25 @@ test('keyboard: skip link first, then a visible focus ring', async ({ page }) =>
   await expect(page.locator('.skip')).toBeFocused(); await expect(page.locator('.skip')).toBeInViewport()
   await page.keyboard.press('Tab'); await page.keyboard.press('Tab')
   expect(await page.evaluate(() => getComputedStyle(document.activeElement!).outlineStyle)).toBe('solid')
+})
+
+test('each project has a place of its own, its links, and a story to scroll', async ({ page }) => {
+  const bad = watch(page); await live(page); await centre(page, '#work')
+  for (const [i, p] of projects.entries()) {
+    if (i) await page.locator('.sheet footer [data-go="1"]').click(); else await page.locator('.bay').first().click()
+    await expect(page.locator('#case-title')).toHaveText(p.title); await expect(page.locator('.out a')).toHaveCount(p.links.length)
+    for (const l of p.links) await expect(page.locator(`.out a[href="${l.url}"]`)).toBeVisible()
+    await expect.poll(() => page.evaluate(() => { const w = (window as any).stage.world; return [w.dive, w.u.morph.value] })).toEqual([1, 1])
+  }
+  expect(new Set(projects.map((p) => p.world)).size).toBe(6)
+  await page.locator('.page').evaluate((e) => e.scrollTo(0, e.scrollHeight)); await page.locator('.onward').click(); await expect(page.locator('#case-title')).toHaveText(projects[0].title)
+  await expect.poll(() => page.evaluate(() => document.querySelector('.page')!.scrollTop)).toBe(0); expect(bad).toEqual([])
+})
+
+test('a project page of its own opens into the same place', async ({ page }) => {
+  await page.goto('work/thozha.html?debug'); await page.locator('html.live').waitFor(); await expect.poll(() => page.evaluate(() => (window as any).stage.world.dive), { timeout: 9000 }).toBe(1); await expect(page.locator('.cover .links a')).toHaveCount(2)
+})
+
+test('any key or scroll hurries the opening along', async ({ page }) => {
+  await page.goto('?debug'); await page.locator('html.playing').waitFor(); const t = Date.now(); await page.keyboard.press('Shift'); await page.locator('html:not(.playing)').waitFor(); expect(Date.now() - t).toBeLessThan(2400)
 })

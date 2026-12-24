@@ -1,4 +1,5 @@
 import { BufferAttribute, BufferGeometry, Color, Group, LineSegments, Mesh, Points, ShaderMaterial, Triangle, Vector2, Vector3, Vector4, type Object3D } from 'three'
+import { dot, line, words } from './dots'
 import mesh from '../../content/landmarks.json'
 
 /** Where the portrait sits on screen, in CSS pixels. `size` is the width of the square it is framed in. */
@@ -37,6 +38,11 @@ function skin(root: Object3D, shapes: Object3D[], n: number, half: Vector3) {
   return out
 }
 
+/** Seconds of the opening: the loading line opens into the face, and the words under it become the name. */
+export const OPENING = 3.4
+const crumble = `
+  uniform vec4 rule; uniform float birth, speck; float ez(float t) { t = clamp(t, 0.0, 1.0); return t * t * t * (t * (6.0 * t - 15.0) + 10.0); }`
+
 const shared = `
   uniform vec2 view, ptr, turn, ring; uniform vec4 place; uniform float time, form, force, go, age;
   vec2 swirl(vec2 p, float t) { return vec2(sin(p.y * 9.0 + t) + 0.5 * sin(p.y * 21.0 - t * 1.7 + p.x * 6.0), cos(p.x * 8.0 - t * 0.9) + 0.5 * cos(p.x * 19.0 + t * 1.3 + p.y * 7.0)); }
@@ -48,7 +54,7 @@ const shared = `
   }
   vec2 ndc(vec2 q) { return (vec2(place.x, view.y - place.y) + q * place.z) / view * 2.0 - 1.0; }`
 
-const dots = `${shared}
+const dots = `${shared}${crumble}
   attribute vec4 face, more; attribute float shade, loose; uniform float ratio, step1; uniform vec3 ink, ember, steel; varying vec4 vC;
   void main() {
     vec3 p = face.xyz; float tone = face.w, r1 = more.z, r2 = more.w;
@@ -62,7 +68,11 @@ const dots = `${shared}
     // arriving: out of the dark, into place
     float k = clamp(form * 1.7 - r1 * 0.45 - (0.4 - p.y) * 0.3, 0.0, 1.0); k = 1.0 - pow(1.0 - k, 3.0); vec2 far = vec2(cos(r2 * 6.283), sin(r2 * 6.283)) * (0.10 + 0.55 * r1);
     p.xy += (far + swirl(p.xy + far, 2.0) * 0.09) * (1.0 - k); p.z += (1.0 - k) * (r1 - 0.5) * 0.7;
-    vec2 a = ndc(seat(p));
+    vec2 a = ndc(seat(p)); float land = 1.0, rush = 0.0;
+    if (birth < ${OPENING.toFixed(1)}) {
+      /* a dot stands on the line in the same order it will stand across the picture, so nothing has to cross. First the line stretches, then it opens up and down */
+      float u = (floor((0.5 + 0.5 * tanh(a.x / rule.w)) * rule.z) + 0.5) / rule.z, reach = ez((birth - 0.35 - r1 * 0.22) / 1.15); land = ez((birth - 0.62 - abs(a.y - rule.y) * 1.20 - r1 * 0.24) / 0.80); rush = 4.0 * land * (1.0 - land);
+      a = vec2(mix((u * 2.0 - 1.0) * rule.x, a.x, reach), mix(rule.y, a.y, land)) + rush * vec2((r2 - 0.5) * 0.05, (0.022 * sin(a.x * 7.0 + birth * 2.6) + 0.010 * sin(a.x * 19.0 - birth * 3.4) + (fract(r1 * 57.0) - 0.5) * 0.055)); }
     // leaving: from the chest up, each dot falls into the stream and lands on the machine
     float late = clamp((p.y + 0.46) / 0.74, 0.0, 1.0) * 0.52 + r1 * 0.13, t = clamp((go * 1.06 - late) / 0.35, 0.0, 1.0), e = t * t * (3.0 - 2.0 * t);
     vec4 b = projectionMatrix * modelViewMatrix * vec4(position, 1.0); vec3 to = b.xyz / b.w;
@@ -74,17 +84,19 @@ const dots = `${shared}
     vec3 c = ink * pow(tone, 1.35) * 1.16 + ember * rim * tone * 0.16; c += ember * (wave * 1.1 + f * 0.20 * r1) * (0.25 + tone);
     float air = sin(3.1416 * e); c = mix(c, steel * shade, e); c += ember * air * (0.10 + 0.55 * r2 * r2);
     float chest = mix(1.0, mix(smoothstep(-0.60, -0.28, p.y + (r2 - 0.5) * 0.16), 0.8, step(0.999, loose) * step(p.y, 0.9)), place.w), al = mix(chest, 1.0, e) * smoothstep(0.0, 0.25, k) * (1.0 - smoothstep(0.93, 1.0, go));
+    if (land < 1.0) { c = mix(mix(vec3(2.477, 1.642, 1.142), c, smoothstep(0.0, 0.05, land)), ember * 1.2, rush * 0.38 * r2 * r2); al = mix(1.0 - 0.94 * smoothstep(0.95, 1.6, birth), al * mix(0.10, 1.0, land * land), smoothstep(0.0, 0.03, land)); }
     float px = mix(step1 * more.y * place.z * (1.16 + 0.32 * tone) * (1.0 + f * 0.5 + wave), 1.35 + 0.5 * r2, e) * ratio;
+    if (land < 1.0) px = mix(speck * ratio, px, smoothstep(0.0, 0.06, land));
     gl_PointSize = al < 0.004 ? 0.0 : max(1.6, px) + 1.0; vC = vec4(c, al * min(1.0, px / 1.6)); if (al < 0.004) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
   }`
 
 /** A photograph as a cloud of fine dots with real depth. It can pour itself onto the server and gather again. */
 export class Portrait {
   group = new Group(); count = 0; u; private pick = (_x: number, _y: number) => 0
-  private now = new Vector2(9, 9); private lean = new Vector2(); private hot = 0; private t0 = -1
+  private now = new Vector2(9, 9); private lean = new Vector2(); private hot = 0; private t0 = -1; private told = false
   private constructor(public ratio: number) {
     const v = (x: unknown) => ({ value: x }) as { value: any }
-    this.u = { view: v(new Vector2(1, 1)), ptr: v(this.now), turn: v(this.lean), ring: v(new Vector2(9, 9)), place: v(new Vector4()), time: v(0), form: v(0), force: v(0), go: v(0), age: v(-1), ratio: v(ratio), step1: v(0.002), ink: v(new Color('#f4ede4')), ember: v(new Color('#ff6a2b')), steel: v(new Color('#cfd6de')) }
+    this.u = { view: v(new Vector2(1, 1)), ptr: v(this.now), turn: v(this.lean), ring: v(new Vector2(9, 9)), place: v(new Vector4()), time: v(0), form: v(0), force: v(0), go: v(0), age: v(-1), ratio: v(ratio), step1: v(0.002), ink: v(new Color('#f4ede4')), birth: v(OPENING), speck: v(1), rule: v(new Vector4(0.24, 0.08, 100, 0.3)), ember: v(new Color('#ff6a2b')), steel: v(new Color('#cfd6de')) }
   }
   static async load(base: string, ratio: number, small: boolean, root: Object3D, shapes: Object3D[], half: Vector3) {
     const [tone, edge] = await Promise.all([pixels(`${base}portrait-tone.webp`), pixels(`${base}portrait-edge.webp`)]), me = new Portrait(ratio); me.pick = (x, y) => (x < 0 || x > 1 || y < 0 || y > 1 ? 0 : edge(x, y))
@@ -132,7 +144,39 @@ export class Portrait {
     return me
   }
   /** Scatter the dots again, so they gather when the page opens. */
-  reset() { this.t0 = -1; this.u.form.value = 0 }
+  reset() { this.t0 = -1; this.u.form.value = 1; this.u.birth.value = OPENING; this.pace = 0; if (this.title) this.title.visible = false }
+  private pace = 0; private title: Points | null = null
+  /** Dots that will become the name, sampled from the real letters on the page, exactly where they stand. */
+  write(letters: HTMLElement[], w: number, h: number, ratio: number) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true })!; x.fillStyle = '#fff'; x.textBaseline = 'alphabetic'
+    for (const l of letters) {
+      const s = getComputedStyle(l), r = l.getBoundingClientRect(), size = parseFloat(s.fontSize); x.font = `560 ${size}px "Archivo Variable"`; const m = x.measureText(l.textContent!), up = m.fontBoundingBoxAscent, full = up + m.fontBoundingBoxDescent, k = (r.width - parseFloat(s.letterSpacing || '0')) / m.width
+      x.setTransform(k, 0, 0, r.height / full, r.left, r.top + scrollY + (up * r.height) / full); x.fillText(l.textContent!, 0, 0)
+    }
+    const d = x.getImageData(0, 0, w, h).data, step = w < 760 ? 1.25 : 1.5, at: number[] = [], sd: number[] = []
+    for (let b = 0; b < h; b += step) for (let a = 0; a < w; a += step) { const px = a + rnd() * step, py = b + rnd() * step; if (d[((py | 0) * w + (px | 0)) * 4 + 3] > 110) { at.push(px, py, 0); sd.push(rnd(), rnd(), rnd()) } }
+    if (!at.length) return
+    const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array(at), 3)); g.setAttribute('seed', new BufferAttribute(new Float32Array(sd), 3)); g.setAttribute('word', this.spell(at, w, h))
+    const l = line(w, h), n = l.length / 3; this.u.rule.value.set(-l[0] * n / (n - 1), l[1], n, w < 760 ? 0.62 : 0.30); this.u.speck.value = dot(w)
+    this.title = new Points(g, new ShaderMaterial({ uniforms: this.u, transparent: true, depthWrite: false, depthTest: false, vertexShader: `uniform vec2 view; uniform float ratio; uniform vec3 ink, ember; attribute vec3 seed; attribute vec2 word; varying vec4 vC; ${crumble}
+      void main() {
+        vec2 a = vec2(position.x / view.x, 1.0 - position.y / view.y) * 2.0 - 1.0; float land = ez((birth - 0.50 - position.x / view.x * 0.18 - seed.x * 0.26) / 1.75), side = ez((birth - 0.40 - position.x / view.x * 0.12 - seed.x * 0.16) / 1.60), rush = 4.0 * land * (1.0 - land);
+        gl_Position = vec4(mix(word.x, a.x, side) + rush * (seed.z - 0.5) * 0.018, mix(word.y, a.y, land) + rush * (0.022 * sin(a.x * 6.0 + birth * 2.6) + (seed.y - 0.5) * 0.05), 0.0, 1.0);
+        vec3 c = mix(mix(vec3(2.477, 1.642, 1.142), vec3(3.600, 2.747, 1.569), land), ember * 1.6, rush * 0.5 * seed.y); gl_PointSize = mix(speck, ${(step * 1.35).toFixed(2)}, land) * ratio + 1.0; vC = vec4(c, mix(1.0, mix(0.30, 1.0, land), smoothstep(0.0, 0.05, land)) * (1.0 - smoothstep(2.95, 3.3, birth)));
+      }`, fragmentShader: 'varying vec4 vC; void main() { float d = length(gl_PointCoord - 0.5); gl_FragColor = vec4(vC.rgb, vC.a * (1.0 - smoothstep(0.32, 0.5, d))); }' }))
+    this.title.frustumCulled = false; this.title.renderOrder = 8; this.title.layers.set(1); this.group.add(this.title); this.u.birth.value = 0; void ratio
+  }
+  /** Every dot of the name starts in the words under the line, in the same order from left to right. */
+  private spell(at: number[], w: number, h: number) {
+    const q = words('GET / 200 OK', w, h), l = Array.from({ length: q.length / 3 }, (_, i) => [q[i * 3], q[i * 3 + 1]]).sort((a, b) => a[0] - b[0]), a = new Float32Array((at.length / 3) * 2); let lo = w, hi = 0
+    for (let i = 0; i < at.length; i += 3) { lo = Math.min(lo, at[i]); hi = Math.max(hi, at[i]) }
+    for (let i = 0; i < at.length / 3; i++) { const k = Math.min(l.length - 1, Math.max(0, Math.floor(((at[i * 3] - lo) / (hi - lo)) * l.length + (rnd() - 0.5) * 24))); a.set(l[k], i * 2) }
+    return new BufferAttribute(a, 2)
+  }
+  /** Plays the opening. */
+  play() { this.u.birth.value = 0; this.pace = 1; if (this.title) this.title.visible = true }
+  hurry() { if (this.pace) this.pace = 3 }
+  get playing() { return this.pace > 0 }
   /** Is this point of the screen on the portrait? */
   over(x: number, y: number) { const p = this.u.place.value as Vector4; return this.pick((x - p.x) / p.z + CX, (y - p.y) / p.z + CY) > 0.5 }
   /** Sends a wave out from a point on screen. */
@@ -140,7 +184,8 @@ export class Portrait {
   update(o: { t: number; dt: number; w: number; h: number; place: Place; go: number; ratio: number; hand: { x: number; y: number; on: boolean }; still: boolean }) {
     const u = this.u, { place: p, dt } = o; u.view.value.set(o.w, o.h); u.place.value.set(p.x, p.y, p.size, p.fade); u.go.value = o.go; u.ratio.value = o.ratio; this.group.visible = o.go < 0.998
     if (o.still) { u.form.value = 1; u.time.value = 9; return }
-    if (this.t0 < 0) this.t0 = o.t; u.time.value = o.t - this.t0; u.form.value = Math.min(1, (o.t - this.t0) / 2.6)
+    if (this.t0 < 0) this.t0 = o.t; u.time.value = o.t - this.t0; 
+    if (this.pace) { const b = (u.birth.value = Math.min(OPENING, u.birth.value + dt * this.pace)); if (b >= 2.85 && !this.told) { this.told = true; dispatchEvent(new Event('arrived')) } if (b >= OPENING) { this.pace = 0; if (this.title) { this.title.visible = false; this.title.geometry.dispose() } } }
     const hx = (o.hand.x - p.x) / p.size, hy = (p.y - o.hand.y) / p.size, k = 1 - Math.exp(-dt * 9), near = o.hand.on && this.over(o.hand.x, o.hand.y)
     if (this.hot < 0.02) this.now.set(hx, hy); else this.now.set(this.now.x + (hx - this.now.x) * k, this.now.y + (hy - this.now.y) * k)
     this.hot += ((near ? 1 : 0) - this.hot) * (1 - Math.exp(-dt * 4)); u.force.value = this.hot

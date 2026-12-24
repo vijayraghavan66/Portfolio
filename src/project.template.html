@@ -17,29 +17,19 @@
       <nav aria-label="Main"><a href="%BASE_URL%#skills">Skills</a><a href="%BASE_URL%#work">Work</a><a href="%BASE_URL%#about">About</a><a href="%BASE_URL%#contact">Contact</a></nav>
     </header>
     <canvas id="server" aria-hidden="true"></canvas>
-    <main id="main">
-      <div class="intro" data-pose="drive-{{index}}">
+    <main id="main" data-bay="{{index}}" style="--n:{{long}}">
+      <div class="cover" data-pose="drive-{{index}}">
         <h1 class="say">{{title}}</h1>
-        <div>{{tag}}<p class="lead">{{summary}}</p></div>
+        <div class="facts"><p class="lead">{{tag}}{{summary}}</p>{{links}}</div>
       </div>
-      <div class="story" data-pose="away">
-        <div>
-          <h2>The problem</h2>
-          <p>{{problem}}</p>
-          <h2>My contribution</h2>
-          <p>{{contribution}}</p>
-          <ul class="points">{{points}}</ul>
-        </div>
-        <aside>
-          <h2>Built with</h2>
-          <ul class="tech">{{tech}}</ul>
-          <h2>Year</h2>
-          <p>{{year}}</p>
-          {{links}}
-        </aside>
+      <div class="tale">
+        <section><h2>The problem</h2><p>{{problem}}</p></section>
+        <section><h2>My contribution</h2><p>{{contribution}}</p><ul class="points">{{points}}</ul></section>
+        <section><h2>Built with</h2><p>{{tech}}</p></section>
+        <section><h2>Year</h2><p>{{year}}</p></section>
       </div>
       {{image}}
-      <a class="next" href="%BASE_URL%work/{{nextSlug}}.html"><span>Next project</span><b>{{nextTitle}}</b></a>
+      <a class="onward" href="%BASE_URL%work/{{nextSlug}}.html"><span>Next project</span><b>{{nextTitle}}</b></a>
     </main>
   </body>
 </html>

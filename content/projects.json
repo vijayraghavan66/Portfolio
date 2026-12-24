@@ -1,74 +1,143 @@
 [
   {
+    "slug": "thozha",
+    "world": "voice",
+    "title": "Thozha",
+    "summary": "A personal AI assistant for your phone and Mac. Ask by voice or text, and it checks with you before it does anything that matters.",
+    "year": "2026",
+    "tech": [
+      "Kotlin",
+      "Jetpack Compose",
+      "Python",
+      "WebSockets"
+    ],
+    "problem": "An assistant that can act on your devices is only useful if you can trust it. Thozha takes a request on the phone, works on it on the Mac, and shows what it did.",
+    "contribution": "Thozha is built on OpenJarvis, an open-source project from Stanford. My work is the Android app, and the link that lets the phone and the Mac work together.",
+    "points": [
+      "Live voice calls, streamed from the Mac to the phone",
+      "Actions that matter wait for approval on the phone",
+      "Every task keeps a timeline, so nothing happens out of sight"
+    ],
+    "links": [
+      {
+        "label": "Thozha on GitHub",
+        "url": "https://github.com/vijayraghavan66/Thozha"
+      },
+      {
+        "label": "Its website's code",
+        "url": "https://github.com/vijayraghavan66/ThozhaWebsite"
+      }
+    ]
+  },
+  {
+    "slug": "papertrade",
+    "world": "candles",
+    "title": "PaperTrade",
+    "summary": "A paper trading app for Indian stocks and crypto. It follows market prices and trades with virtual money only.",
+    "year": "2026",
+    "tech": [
+      "Python",
+      "FastAPI",
+      "SQLite",
+      "TypeScript",
+      "Next.js"
+    ],
+    "problem": "Testing a trading idea with real money is an expensive way to learn. PaperTrade runs the whole thing as a simulation, from the order to the profit and loss, and never sends a real order.",
+    "contribution": "I built the trading engine and its API in Python, and the dashboard that shows positions, orders and results.",
+    "points": [
+      "Simulated orders include fees and slippage, so results aren't flattering",
+      "Stocks in rupees and crypto in dollars keep separate books",
+      "When market data is missing, the chart shows the gap instead of inventing prices"
+    ],
+    "links": [
+      {
+        "label": "PaperTrade on GitHub",
+        "url": "https://github.com/vijayraghavan66/TradingThing"
+      }
+    ]
+  },
+  {
     "slug": "sample-api",
+    "world": "lanes",
     "sample": true,
     "title": "Sample API Project",
     "summary": "One sentence on what it does and who it is for.",
     "year": "2026",
-    "tech": ["Java", "REST APIs", "SQL"],
+    "tech": [
+      "Java",
+      "REST APIs",
+      "SQL"
+    ],
     "problem": "Say what was slow, broken or missing before this project. Two or three plain sentences are enough.",
     "contribution": "Say what you built yourself, and what others did if it was a team project.",
-    "points": ["The first decision worth explaining", "The hardest part, and how you solved it", "What you would do differently next time"],
-    "links": []
-  },
-  {
-    "slug": "sample-tool",
-    "sample": true,
-    "title": "Sample Developer Tool",
-    "summary": "One sentence on what it does and who it is for.",
-    "year": "2026",
-    "tech": ["Java", "SQLite", "JUnit 5"],
-    "problem": "Say what was slow, broken or missing before this project. Two or three plain sentences are enough.",
-    "contribution": "Say what you built yourself, and what others did if it was a team project.",
-    "points": ["The first decision worth explaining", "The hardest part, and how you solved it", "What you would do differently next time"],
+    "points": [
+      "The first decision worth explaining",
+      "The hardest part, and how you solved it",
+      "What you would do differently next time"
+    ],
     "links": []
   },
   {
     "slug": "sample-web",
+    "world": "web",
     "sample": true,
     "title": "Sample Web App",
     "summary": "One sentence on what it does and who it is for.",
     "year": "2026",
-    "tech": ["JavaScript", "Three.js", "CSS"],
+    "tech": [
+      "JavaScript",
+      "Three.js",
+      "CSS"
+    ],
     "problem": "Say what was slow, broken or missing before this project. Two or three plain sentences are enough.",
     "contribution": "Say what you built yourself, and what others did if it was a team project.",
-    "points": ["The first decision worth explaining", "The hardest part, and how you solved it", "What you would do differently next time"],
+    "points": [
+      "The first decision worth explaining",
+      "The hardest part, and how you solved it",
+      "What you would do differently next time"
+    ],
     "links": []
   },
   {
     "slug": "sample-database",
+    "world": "stack",
     "sample": true,
     "title": "Sample Database Project",
     "summary": "One sentence on what it does and who it is for.",
     "year": "2026",
-    "tech": ["Java", "SQL", "H2"],
+    "tech": [
+      "Java",
+      "SQL",
+      "H2"
+    ],
     "problem": "Say what was slow, broken or missing before this project. Two or three plain sentences are enough.",
     "contribution": "Say what you built yourself, and what others did if it was a team project.",
-    "points": ["The first decision worth explaining", "The hardest part, and how you solved it", "What you would do differently next time"],
-    "links": []
-  },
-  {
-    "slug": "sample-ai",
-    "sample": true,
-    "title": "Sample AI Project",
-    "summary": "One sentence on what it does and who it is for.",
-    "year": "2026",
-    "tech": ["Java", "AI", "REST APIs"],
-    "problem": "Say what was slow, broken or missing before this project. Two or three plain sentences are enough.",
-    "contribution": "Say what you built yourself, and what others did if it was a team project.",
-    "points": ["The first decision worth explaining", "The hardest part, and how you solved it", "What you would do differently next time"],
+    "points": [
+      "The first decision worth explaining",
+      "The hardest part, and how you solved it",
+      "What you would do differently next time"
+    ],
     "links": []
   },
   {
     "slug": "sample-automation",
+    "world": "loop",
     "sample": true,
     "title": "Sample Automation",
     "summary": "One sentence on what it does and who it is for.",
     "year": "2026",
-    "tech": ["Git", "GitHub Actions", "Maven"],
+    "tech": [
+      "Git",
+      "GitHub Actions",
+      "Maven"
+    ],
     "problem": "Say what was slow, broken or missing before this project. Two or three plain sentences are enough.",
     "contribution": "Say what you built yourself, and what others did if it was a team project.",
-    "points": ["The first decision worth explaining", "The hardest part, and how you solved it", "What you would do differently next time"],
+    "points": [
+      "The first decision worth explaining",
+      "The hardest part, and how you solved it",
+      "What you would do differently next time"
+    ],
     "links": []
   }
 ]

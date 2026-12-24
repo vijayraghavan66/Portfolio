@@ -10,7 +10,7 @@ const fits = [...document.querySelectorAll<HTMLElement>('.fit')], wide = matchMe
 const fit = () => {
   for (const e of fits) {
     e.style.fontSize = ''; if (!wide.matches && e.classList.contains('name')) continue
-    const p = e.closest<HTMLElement>('section, footer, #load')!, c = getComputedStyle(p), room = p.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight), r = document.createRange(); r.selectNodeContents(e)
+    const p = e.closest<HTMLElement>('section, footer')!, c = getComputedStyle(p), room = p.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight), r = document.createRange(); r.selectNodeContents(e)
     for (let i = 0; i < 3; i++) e.style.fontSize = `${(parseFloat(getComputedStyle(e).fontSize) * room * 0.998) / r.getBoundingClientRect().width}px`
   }
 }
@@ -34,21 +34,30 @@ if (name) {
     addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || scrollY > innerHeight) return; const r = name.getBoundingClientRect(); x = e.clientX; goal = e.clientY > r.top - 60 ? 1 : 0; if (!busy) { busy = true; requestAnimationFrame(step) } }, { passive: true })
   }
 }
-// The loading screen: the same name in the same place, once dark and once lit. A window slides over the lit one while the name inside it slides back, so the light runs through the letters.
+import { dot, line as rule, words } from './three/dots'
+// The loading screen is a thin line and the request under it, both made of dots. It runs in its own thread, so it stays smooth while everything else is being prepared.
 const load = document.querySelector<HTMLElement>('#load'), waiting = () => root.classList.contains('loading')
-let fill = (_done: number, _step?: string) => {}
-if (load && name) {
-  const spot = load.querySelector<HTMLElement>('p.name')!, copy = () => name.querySelector('span.fit')!.cloneNode(true) as HTMLElement, make = (c: string) => Object.assign(document.createElement('span'), { className: c })
-  const dim = copy(), lit = copy(), pane = make('fill'), run = make('run'); dim.classList.add('dim'); run.append(lit); pane.append(run); fits.splice(fits.indexOf(spot.querySelector<HTMLElement>('.fit')!), 1, dim, lit); spot.replaceChildren(dim, pane)
-  fill = (done, step) => { pane.style.transform = `translateX(${(done - 1) * 100}%)`; run.style.transform = `translateX(${(1 - done) * 100}%)`; if (step) load.querySelector('.step')!.textContent = step }
-}
+let dots: Worker | null = null, full = Promise.resolve()
+if (load) try {
+  const c = document.createElement('canvas'), ratio = Math.min(devicePixelRatio, matchMedia('(pointer: coarse)').matches ? 1.75 : 2); c.width = innerWidth * ratio; c.height = innerHeight * ratio
+  const canvas = c.transferControlToOffscreen(), w = (dots = new Worker(new URL('./three/wait.ts', import.meta.url), { type: 'module' })); load.prepend(c); load.classList.add('dots')
+  full = new Promise((r) => { w.onmessage = () => r(); w.onerror = () => r() }); w.postMessage({ canvas, ratio, still, size: dot(innerWidth), line: rule(innerWidth, innerHeight) }, [canvas])
+} catch { /* the words alone will do */ }
+const fill = (done: number, step?: string) => { dots?.postMessage({ done, last: done === 1, words: step ? words(step, innerWidth, innerHeight) : undefined }); if (step && load) load.querySelector('.step')!.textContent = step }
+const gone = () => { dots?.terminate(); dots = null; load?.querySelector('canvas')?.remove() }
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms))
-/** Lets the light reach the last letter, then opens the page around the name. */
-async function reveal() {
-  if (!waiting()) return; fill(1, 'GET / 200 OK'); if (!still) await pause(700)
-  root.classList.replace('loading', 'opening'); setTimeout(() => root.classList.remove('opening'), 800)
+const top = () => scrollY < 40 && !document.querySelector('#case[open]')
+/** Ends the loading screen. `film` starts the opening, if there is one to play. */
+async function reveal(film?: () => void) {
+  if (!waiting()) return; fill(1, 'GET / 200 OK'); if (!still) await Promise.race([full, pause(2200)])
+  if (!waiting()) return
+  if (film && !still && top()) {
+    const done = () => root.classList.remove('playing'); addEventListener('arrived', done, { once: true }); setTimeout(done, 9000); addEventListener('scroll', () => { if (scrollY > innerHeight * 0.1) done() }, { passive: true })
+    root.classList.replace('loading', 'playing'); root.classList.add('live'); film(); setTimeout(gone, 700); return
+  }
+  root.classList.replace('loading', 'opening'); setTimeout(() => { root.classList.remove('opening'); gone() }, 800)
 }
-const font = document.fonts.load('560 100px "Archivo Variable"').then(() => { fit(); load?.classList.add('set'); fill(0.08) }); addEventListener('resize', fit); fit()
+const font = document.fonts.load('560 100px "Archivo Variable"').then(() => { fit(); fill(0.08, 'GET /') }); addEventListener('resize', fit); fit()
 
 const seen = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target) } }, { rootMargin: '0px 0px -10% 0px' })
 document.querySelectorAll('.portrait').forEach((e) => seen.observe(e))
@@ -73,19 +82,27 @@ copy?.addEventListener('click', async () => {
 })
 
 // Projects open in place. The links still lead to full pages, so they work without this and in a new tab.
-type View = Pick<import('./three/stage').Stage, 'reach' | 'show' | 'tell'>
+type View = Pick<import('./three/stage').Stage, 'reach' | 'show' | 'tell' | 'read' | 'world'>
 let stage3d: View | null = null
 const box = document.querySelector<HTMLDialogElement>('#case'), rows = [...document.querySelectorAll<HTMLAnchorElement>('.bay')]
 const reach = (i: number) => { stage3d?.reach(i); rows.forEach((r, n) => r.toggleAttribute('data-on', n === i)) }
+const page = box?.querySelector<HTMLElement>('.page')
+page?.addEventListener('scroll', () => stage3d?.read(Math.min(1, page.scrollTop / (innerHeight * 0.8))), { passive: true })
+/** Tells the 3D where the words of the cover are. */
+const clear = () => { const c = document.querySelector('#case[open] .cover, .project .cover'); if (!c) return; const range = document.createRange(); range.selectNodeContents(c.querySelector('.say')!); stage3d?.world.clear(range.getBoundingClientRect(), c.querySelector('.facts')!.getBoundingClientRect(), innerWidth, innerHeight) }
+addEventListener('resize', clear)
 const open = (i: number, how: 'push' | 'replace' | '' = 'push') => {
   if (!box) return
   if (!projects[i]) { if (box.open && i < 0) shut(); else if (i >= 0) say(`Bay ${i + 1}: 204 No Content`, 2600); return }
   const p = projects[i], set = (q: string, t: string) => (box.querySelector(q)!.textContent = t)
-  set('.where', `Bay ${i + 1} of ${projects.length}${p.sample ? ', sample' : ''}`); set('#case-title', p.title); set('.lead', p.summary); set('.problem', p.problem); set('.did', p.contribution); set('.with', p.tech.join(', '))
-  const page = box.querySelector<HTMLAnchorElement>('#case-page')!; page.href = rows[i].href
+  const next = projects[(i + 1) % projects.length]; box.classList.remove('in'); box.style.setProperty('--n', String(Math.max(5, p.title.length * 0.53)))
+  set('.where', `Bay ${i + 1} of ${projects.length}${p.sample ? ', sample' : ''}`); set('.onward b', next.title); box.querySelector('.points')!.replaceChildren(...p.points.map((t) => Object.assign(document.createElement('li'), { textContent: t })))
+  box.querySelector('.out')!.replaceChildren(...(p.links as { label: string; url: string }[]).map((l) => Object.assign(document.createElement('a'), { href: l.url, textContent: l.label, target: '_blank', rel: 'noopener' })))
+  set('.sheet .with', p.tech.join(', ')); set('#case-title', p.title); set('.lead', p.summary); set('.problem', p.problem); set('.did', p.contribution)
+  box.querySelector<HTMLAnchorElement>('#case-page')!.href = rows[i].href; box.classList.toggle('swap', box.open)
   box.dataset.bay = String(i); reach(-1); stage3d?.show(i); root.classList.add('reading'); say(`GET /work/${p.slug} 200 OK`)
   if (how) history[how === 'push' && !box.open ? 'pushState' : 'replaceState']({ bay: i }, '', `#work/${p.slug}`)
-  if (!box.open) box.showModal(); const body = box.querySelector<HTMLElement>('.page')!; body.scrollTop = 0; body.focus({ preventScroll: true })
+  if (!box.open) box.showModal(); page!.scrollTop = 0; stage3d?.read(0); clear(); page!.focus({ preventScroll: true }); void box.offsetWidth; box.classList.add('in')
 }
 const hide = () => { if (!box?.open) return; const i = Number(box.dataset.bay); box.close(); root.classList.remove('reading'); stage3d?.show(-1); say(line); rows[i]?.focus({ preventScroll: true }) }
 /** Closing steps back in history, so the browser's own Back button closes a project too. */
@@ -130,16 +147,19 @@ async function server() {
   if (!canvas) return
   try {
     const code = import('./three/stage'), photos = [...document.querySelectorAll<HTMLImageElement>('.portrait')].map((i) => i.decode().catch(() => {}))
-    const [{ Stage }] = await Promise.all([code, font, document.fonts.load('700 40px "Archivo Variable"')]); fill(0.3, 'GET /server'); await pause(30)
-    const stage = new Stage(canvas, projects.map((p) => p.title), still)
+    const [{ Stage, KINDS }] = await Promise.all([code, font, document.fonts.load('700 40px "Archivo Variable"')]); fill(0.3, 'GET /server'); await pause(30)
+    const stage = new Stage(canvas, projects.map((p) => p.title), still, projects.map((p) => Math.max(0, KINDS.indexOf(p.world as (typeof KINDS)[number]))))
     addEventListener('power', (e) => { on = (e as CustomEvent<boolean>).detail; say(on ? line : '503 Service Unavailable'); if (power) power.textContent = on ? 'Shut the server down' : 'Bring it back' })
     addEventListener('bay', (e) => open((e as CustomEvent<number>).detail)); addEventListener('reach', (e) => reach((e as CustomEvent<number>).detail))
-    stage3d = stage; if (box?.open) stage.show(Number(box.dataset.bay))
+    stage3d = stage; if (box?.open) { clear(); stage.show(Number(box.dataset.bay)) }
+    // A project's own page is the same place, with the page itself to scroll.
+    const own = document.querySelector<HTMLElement>('main[data-bay]'); if (own) { clear(); stage.show(Number(own.dataset.bay)); const read = () => stage.read(Math.min(1, scrollY / (innerHeight * 0.8))); addEventListener('scroll', read, { passive: true }); read() }
     power?.addEventListener('click', () => stage.setPower(!stage.on))
     copy?.addEventListener('click', () => stage.request()); map(stage)
     fill(0.5, 'GET /portrait'); await pause(30)
     await stage.prepare(import.meta.env.BASE_URL, (d) => fill(0.5 + d * 0.45, d < 0.4 ? undefined : d < 0.65 ? 'GET /skills' : 'GET /work')); if (waiting()) await Promise.race([Promise.all(photos), pause(3000)])
-    await reveal(); stage.start(); root.classList.add('live'); fit()
+    fit(); 
+    await reveal(() => { stage.play(); stage.start() }); if (!root.classList.contains('playing')) stage.start(); root.classList.add('live')
     if (new URLSearchParams(location.search).has('debug')) Object.assign(window, { stage })
   } catch (e) { console.warn('3D is off:', e); root.classList.add('flat'); void font.finally(reveal) }
 }

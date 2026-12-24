@@ -2,7 +2,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { defineConfig } from 'vite'
 
-type Project = { slug: string; sample?: boolean; title: string; summary: string; year: string; tech: string[]; problem: string; contribution: string; points: string[]; links: { label: string; url: string }[]; image?: string; imageAlt?: string }
+type Project = { slug: string; world?: string; sample?: boolean; title: string; summary: string; year: string; tech: string[]; problem: string; contribution: string; points: string[]; links: { label: string; url: string }[]; image?: string; imageAlt?: string }
 const root = import.meta.dirname, at = (p: string) => resolve(root, p)
 const projects: Project[] = JSON.parse(readFileSync(at('content/projects.json'), 'utf8'))
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)
@@ -20,8 +20,8 @@ projects.forEach((p, i) => {
   const next = projects[(i + 1) % projects.length]
   const v: Record<string, string> = {
     slug: p.slug, title: esc(p.title), summary: esc(p.summary), year: esc(p.year), index: String(i), tag: tag(p), problem: esc(p.problem), contribution: esc(p.contribution),
-    tech: p.tech.map((t) => `<li>${esc(t)}</li>`).join(''), points: p.points.map((t) => `<li>${esc(t)}</li>`).join(''),
-    links: p.links.length ? `<p class="actions">${p.links.map((l) => `<a class="btn" href="${esc(l.url)}">${esc(l.label)}</a>`).join('')}</p>` : '',
+    tech: esc(p.tech.join(', ')), long: String(Math.max(5, p.title.length * 0.53)), points: p.points.map((t) => `<li>${esc(t)}</li>`).join(''),
+    links: p.links.length ? `<p class="links">${p.links.map((l) => `<a href="${esc(l.url)}">${esc(l.label)}</a>`).join('')}</p>` : '',
     image: p.image ? `<img class="shot" src="/${p.image}" alt="${esc(p.imageAlt ?? '')}" loading="lazy" />` : '',
     nextSlug: next.slug, nextTitle: esc(next.title), robots: p.sample ? '<meta name="robots" content="noindex" />' : '',
   }
