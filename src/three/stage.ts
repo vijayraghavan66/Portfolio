@@ -16,7 +16,7 @@ type Stop = { from: number; to: number; pose: Pose }
 export class Stage {
   renderer: WebGLRenderer; scene = new Scene(); camera = new PerspectiveCamera(18, 1, 0.2, 80); server: Server
   power = 0; on = false; cur!: Pose; ratio: number; ready = 0; hover = -1; shown = -1
-  private best = 2; private cast = ''; private box = ''; onframe?: (s: Stage) => void
+  private best = 2; private idle = 0; /** Pixels per point for the dots, which stay sharp whatever the machine costs. */ private fine = 2; private cast = ''; private box = ''; onframe?: (s: Stage) => void
   private stops: Stop[] = []; private last = 0; private slow = 0; private dirty = true
   private floor = new Floor(-H / 2 - 0.004); private lens: Lens; private at = new Vector3(); private beat = 0; private key: SpotLight; private rim: DirectionalLight; private fill = new AmbientLight('#eef2f7', 0.1); private shiny: MeshStandardMaterial[] = []
   portrait: Portrait | null = null; world: World; private hand = { x: 0, y: 0, on: false }
@@ -26,12 +26,12 @@ export class Stage {
   constructor(private canvas: HTMLCanvasElement, titles: string[], private still: boolean, private kinds: number[] = []) {
     const r = (this.renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }))
     r.toneMapping = NoToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = PCFShadowMap; r.shadowMap.autoUpdate = false; this.scene.background = new Color('#070605'); this.scene.fog = new Fog('#070605', 13, 30)
-    this.ratio = Math.min(devicePixelRatio, matchMedia('(pointer: coarse)').matches ? 1.75 : 2); this.best = this.ratio; this.lens = new Lens(matchMedia('(pointer: coarse)').matches ? 14 : 30)
+    this.fine = Math.min(devicePixelRatio, this.touchy ? 2.5 : 2); this.ratio = Math.min(devicePixelRatio, 2); this.best = this.ratio; this.lens = new Lens(matchMedia('(pointer: coarse)').matches ? 14 : 30)
     this.server = makeServer(studio(r), titles)
     this.world = new World(innerWidth < 760); this.scene.add(this.server.root, this.fill, this.world.points); this.camera.layers.enable(1)
     this.server.root.traverse((o) => { const m = (o as Mesh).material as MeshStandardMaterial | undefined; if (m?.envMap && !this.shiny.includes(m)) this.shiny.push(m) })
     const key = (this.key = new SpotLight('#f7f8fa', 0, 40, 0.42, 1, 1.2)); key.position.set(-5, 9, 6.5); key.castShadow = true
-    key.shadow.mapSize.set(4096, 4096); key.shadow.camera.near = 4; key.shadow.camera.far = 24; key.shadow.bias = -0.0006; key.shadow.normalBias = 0.02; key.shadow.radius = 3
+    key.shadow.mapSize.setScalar(this.touchy ? 2048 : 4096); key.shadow.camera.near = 4; key.shadow.camera.far = 24; key.shadow.bias = -0.0006; key.shadow.normalBias = 0.02; key.shadow.radius = 3
     this.rim = new DirectionalLight('#e6ecf5', 0); this.rim.position.set(6, 2.2, -7)
     this.scene.add(key, key.target, this.rim, this.floor.mesh)
     this.measure(); this.cur = this.goal(); if (!still) { if (this.cur.alive) this.cur = { ...this.cur, az: this.cur.az - 34, el: 2, d: this.cur.d * 0.72 } }
@@ -40,12 +40,13 @@ export class Stage {
   }
   /** Everything slow happens here, before the page opens: the dots, the shaders, and one real frame of every shot, so nothing is met for the first time in the middle of a scroll. */
   async prepare(base: string, step: (done: number) => void) {
-    const breathe = () => new Promise((r) => setTimeout(r)), r = this.renderer
+    const breathe = () => new Promise((r) => setTimeout(r)), r = this.renderer, figure = this.kinds.includes(0) ? this.world.load(`${base}thozha.bin`).catch(() => {}) : null
     if (document.querySelector('[data-pose=hero]')) {
-      const s = this.server; this.portrait = await Portrait.load(base, this.ratio, innerWidth < 760, s.root, [s.shell, s.lid, s.button, ...s.drives.map((d) => d.o)], new Vector3(W / 2, H / 2, D / 2))
+      const s = this.server; this.portrait = await Portrait.load(base, this.fine, innerWidth < 760, s.root, [s.shell, s.lid, s.button, ...s.drives.map((d) => d.o)], new Vector3(W / 2, H / 2, D / 2))
       s.root.add(this.portrait.group)
-      if (!this.still && scrollY < 40) this.portrait.write([...document.querySelectorAll<HTMLElement>('h1.name i')], innerWidth, innerHeight, this.ratio)
+      if (!this.still && scrollY < 40) this.portrait.write([...document.querySelectorAll<HTMLElement>('h1.name i')], innerWidth, innerHeight, this.fine)
     }
+    await figure
     step(0.4); await breathe()
     r.setRenderTarget(this.lens.target); const built = r.compileAsync(this.scene, this.camera); r.setRenderTarget(null); await built; step(0.65)
     const phone = innerWidth < 760, now = this.cur, shots = [...new Set(this.stops.map((s) => s.pose))], all: Pose[] = []
@@ -55,10 +56,10 @@ export class Stage {
     for (const [i, s] of all.entries()) { this.cur = s; this.draw(0.016, i); this.finish(); step(0.65 + (0.3 * (i + 1)) / all.length); await breathe() }
     // Then see how fast this device really is, and settle on a size it can hold everywhere. Changing it later would itself be a stutter.
     if (!this.still) {
-      const hz = (this.tick = await refresh()), budget = hz < 10 ? 6.8 : 9
+      const hz = await refresh(), budget = this.touchy ? 12 : hz < 10 ? 6.8 : 9 /* a phone's chip idles low while it loads, so it is faster than it looks here */; this.tick = this.touchy ? Math.max(hz, 16.7) : hz
       const cost = (s: Pose) => { this.cur = s; this.draw(0.016, 1); this.finish(); const a = performance.now(); for (let i = 0; i < 2; i++) this.draw(0.016, 1 + i * 0.016); this.finish(); return (performance.now() - a) / 2 }
       const heavy = shots.filter((s) => s.alive && s.sy < 1).map((s) => [cost(s), s] as const).sort((a, b) => b[0] - a[0]).slice(0, 3); await breathe()
-      worst = Math.max(...heavy.map(([, s]) => Math.min(cost(s), cost(s)))); const least = this.best * (hz < 10 ? 0.75 : 0.6)
+      worst = Math.max(...heavy.map(([, s]) => Math.min(cost(s), cost(s)))); const least = this.best * (this.touchy ? 0.7 : hz < 10 ? 0.75 : 0.6)
       if (worst > budget) { this.ratio = Math.max(least, this.best * Math.sqrt(budget / worst)); this.measure(); this.cur = heavy[0][1]; this.draw(0.016, 1); this.finish() }
     }
     this.power = 0; this.cur = now; this.portrait?.reset(); this.world.leave(true); if (this.shown >= 0) this.world.enter(this.kinds[this.shown] ?? 0, this.still); this.draw(0, 0); this.finish(); this.worst = worst; step(1)
@@ -89,15 +90,16 @@ export class Stage {
       return { from: clamp(mid - half, 0, max), to: clamp(mid + half, 0, max), pose: pose(e.dataset.pose!, phone) }
     })
     // Resizing throws every picture away, so only do it when the size has really changed.
-    const box = [this.ratio, this.canvas.clientWidth, this.canvas.clientHeight].join(); if (box === this.box) return; this.box = box
-    this.renderer.setPixelRatio(this.ratio); this.renderer.setSize(this.canvas.clientWidth, this.canvas.clientHeight, false)
-    const px = Math.round(this.canvas.clientWidth * this.ratio), py = Math.round(this.canvas.clientHeight * this.ratio); this.lens.size(px, py); this.floor.size(px, py); this.camera.aspect = this.canvas.clientWidth / this.canvas.clientHeight; this.dirty = true
+    const box = [this.ratio, this.fine, this.canvas.clientWidth, this.canvas.clientHeight].join(); if (box === this.box) return; this.box = box
+    this.renderer.setPixelRatio(this.fine); this.renderer.setSize(this.canvas.clientWidth, this.canvas.clientHeight, false)
+    const px = Math.round(this.canvas.clientWidth * this.ratio), py = Math.round(this.canvas.clientHeight * this.ratio); this.lens.size(px, py, Math.round(this.canvas.clientWidth * this.fine), Math.round(this.canvas.clientHeight * this.fine)); this.floor.size(px, py); this.camera.aspect = this.canvas.clientWidth / this.canvas.clientHeight; this.dirty = true
     if (this.still && this.cur) { this.cur = this.goal(); this.draw(0) }
   }
   /** Where the portrait stands on screen: `y` is the height of the eyes. */
   private place(): Place {
     const w = this.canvas.clientWidth, h = this.canvas.clientHeight
-    return w < 760 ? { x: w * 0.5, y: h * 0.485, size: Math.min(w * 1.8, h * 0.85), fade: 1 } : { x: w * 0.5, y: innerHeight * 0.075 + Math.min(innerHeight * 1.06, w * 0.8) * 0.254, size: Math.min(innerHeight * 1.06, w * 0.8), fade: 1 }
+    const face = Math.min(w * 1.8, h * 0.83)
+    return w < 760 ? { x: w * 0.5, y: Math.max(h * 0.5, 230 + face * 0.25) /* the hair starts under the links, even on a short screen */, size: face, fade: 1 } : { x: w * 0.5, y: innerHeight * 0.075 + Math.min(innerHeight * 1.06, w * 0.8) * 0.254, size: Math.min(innerHeight * 1.06, w * 0.8), fade: 1 }
   }
   private goal(): Pose {
     if (this.shown >= 0) return pose(`open-${this.shown}`, innerWidth < 760)
@@ -159,17 +161,17 @@ export class Stage {
     this.power += ((this.on ? 1 : 0) - this.power) * (1 - Math.exp(-dt * (this.on ? 1.9 : 5)))
     if (!this.drag) { this.spin += (-this.turn * 26 - this.spin * 7) * dt; this.turn += this.spin * dt }
     this.press = Math.max(0, this.press - dt * 3)
-    if (this.cur.sy > 1.15 && g.sy > 1.15 && !this.dirty) { this.canvas.style.visibility = 'hidden'; return }
+    if (this.cur.sy > 1.15 && g.sy > 1.15 && !this.dirty) { this.canvas.style.visibility = 'hidden'; if ((this.idle += dt) > 0.3) { this.idle = 0; this.lens.warm(this.renderer, this.scene, this.camera) } return }
     this.canvas.style.visibility = ''; this.draw(dt, now / 1000)
     // The size was settled while loading. If the device slows down later, a warm phone say, one small step down costs a single frame and stops the rest from dragging.
     this.slow = ms > this.tick * 1.5 && ms < 200 ? this.slow + 1 : Math.max(0, this.slow - 0.25)
-    if (this.slow > 24 && this.ratio > this.best * 0.5) { this.slow = 0; this.ratio = Math.max(this.best * 0.5, this.ratio * 0.85); this.measure() }
+    const least = this.best * (this.touchy ? 0.65 : 0.5); if (this.slow > 24 && this.ratio > least) { this.slow = 0; this.ratio = Math.max(least, this.ratio * 0.85); this.measure() }
   }
   private draw(dt: number, t = 0) {
     const wo = this.world, gone = wo.dark, c = gone ? { ...this.cur, alive: this.cur.alive * (1 - gone), d: this.cur.d * (1 - 0.5 * gone), veil: this.cur.veil * (1 - gone) + (this.canvas.clientWidth < 760 ? 0 : 0.96) * gone * wo.reading, low: Math.max(this.cur.low, gone * 0.96) } : this.cur, s = this.server, w = this.canvas.clientWidth, h = this.canvas.clientHeight, cam = this.camera, rad = Math.PI / 180
     this.dirty = false
     // camera
-    const a = (c.az + (this.still ? 0 : this.look.x * (c.d < 4 ? 3 : 4) * c.alive)) * rad, e = (c.el - (this.still ? 0 : this.look.y * 1.5)) * rad, d = c.d * (c.d < 4 ? Math.max(1, Math.pow(1 / cam.aspect, 0.35)) : Math.max(1, Math.pow(1.45 / cam.aspect, 0.72))) * LONG
+    const a = (c.az + (this.still ? 0 : this.look.x * (c.d < 4 ? 3 : 4) * c.alive)) * rad, e = (c.el - (this.still ? 0 : this.look.y * 1.5)) * rad, close = Math.max(1, Math.pow(1 / cam.aspect, 0.35)), wide = Math.max(1, Math.pow(1.45 / cam.aspect, 0.72)), d = c.d * (close + (wide - close) * smooth(3.4, 5.4, c.d)) * LONG
     cam.position.set(c.x + Math.sin(a) * Math.cos(e) * d, c.y + Math.sin(e) * d, c.z + Math.cos(a) * Math.cos(e) * d); cam.lookAt(c.x, c.y, c.z)
     this.at.set(c.x, c.y, c.z); const fog = this.scene.fog as Fog; const seen = smooth(0.62, 1, c.alive); fog.near = d * 1.05 * seen; fog.far = 0.01 + (d * 1.05 + 15) * seen; /* before its cue the machine is the colour of the dark */ cam.setViewOffset(w, h, -c.sx * w, -c.sy * h, w, h); cam.updateMatrixWorld()
     s.root.rotation.y = this.turn
@@ -178,13 +180,14 @@ export class Stage {
     const lift = smooth(0, 0.75, c.open); s.lid.position.set(0, H / 2 - 0.012 + lift * 6.2 + smooth(0, 1, c.cap) * 2.5, -lift * 4.2); s.lid.rotation.x = -lift * 0.5; s.lid.traverse((o) => { o.castShadow = c.open < 0.25 && c.cap < 0.3 })
     for (const p of s.parts) { const sink = p.key.startsWith('sink'), ram = p.key.startsWith('ram'); p.o.position.y = p.o.userData.y + p.up * smooth(0.1, 1, Math.max(c.up, sink ? Math.min(1, c.sink) : 0, ram ? c.mem : 0)) + (sink ? Math.max(0, c.sink - 1) * 7 : 0) }
     s.cable.position.z = -5.4 / 2 - 0.06 - (1 - smooth(0.55, 0.97, c.cable)) * 1.5; const plugged = c.cable > 0.93
-    const dark = smooth(0.62, 1, c.alive) === 0; for (const o of s.root.children) if (o !== this.portrait?.group) o.visible = !dark // unlit, it is only black on black
+    const dark = smooth(0.62, 1, c.alive) === 0; this.idle = dark ? this.idle + dt : 0; if (this.idle > 0.3 && !this.still) { this.idle = 0; for (const o of s.root.children) if (o !== this.portrait?.group) o.visible = true; this.lens.warm(this.renderer, this.scene, cam) }
+    for (const o of s.root.children) if (o !== this.portrait?.group) o.visible = !dark // unlit, it is only black on black
     s.cable.visible = c.cable > 0.02 && !dark
     s.button.position.z = 2.7 - 0.02 * Math.sin(Math.min(1, this.press) * Math.PI)
     // light
     const live = smooth(0.62, 1, c.alive), p = this.power * live, lit = (0.16 + 0.84 * this.power) * live
-    this.portrait?.update({ t, dt, w, h, place: this.place(), go: c.go, ratio: this.ratio, hand: this.hand, still: this.still })
-    const bay = this.shown >= 0 ? s.drives[this.shown]?.o : null; bay?.updateWorldMatrix(true, false); wo.update({ t, dt, w, h, ratio: this.ratio, x: this.look.x, y: this.look.y, drive: bay?.matrixWorld ?? null, hand: this.hand.on, settled: this.still || (bay?.userData.p ?? 0) > 0.8 })
+    this.portrait?.update({ t, dt, w, h, place: this.place(), go: c.go, ratio: dark ? this.fine : this.ratio, hand: this.hand, still: this.still })
+    const bay = this.shown >= 0 ? s.drives[this.shown]?.o : null; bay?.updateWorldMatrix(true, false); wo.update({ t, dt, w, h, ratio: dark ? this.fine : this.ratio, x: this.look.x, y: this.look.y, drive: bay?.matrixWorld ?? null, hand: this.hand.on, settled: this.still || (bay?.userData.p ?? 0) > 0.8 })
     this.fill.intensity = 0.1 * live; this.key.intensity = 560 * lit * c.key * (1 - 0.3 * c.open); this.rim.intensity = 2.2 * lit * (0.4 + 0.6 * c.key); for (const m of this.shiny) m.envMapIntensity = 1.6 * lit * c.env * (0.35 + 0.65 * c.key)
     this.beat = Math.max(0, this.beat - dt * 0.7); s.traces.update(this.still ? 3 : t, p * (0.35 + 0.65 * c.flow) * (1 + this.beat * 2))
     s.ringMat.color.set('#5a1500').lerp(new Color('#ffb27a'), smooth(0.2, 0.6, p)).multiplyScalar((0.9 + p) * live)

@@ -39,7 +39,7 @@ import { dot, line as rule, words } from './three/dots'
 const load = document.querySelector<HTMLElement>('#load'), waiting = () => root.classList.contains('loading')
 let dots: Worker | null = null, full = Promise.resolve()
 if (load) try {
-  const c = document.createElement('canvas'), ratio = Math.min(devicePixelRatio, matchMedia('(pointer: coarse)').matches ? 1.75 : 2); c.width = innerWidth * ratio; c.height = innerHeight * ratio
+  const c = document.createElement('canvas'), ratio = Math.min(devicePixelRatio, matchMedia('(pointer: coarse)').matches ? 2.5 : 2); c.width = innerWidth * ratio; c.height = innerHeight * ratio
   const canvas = c.transferControlToOffscreen(), w = (dots = new Worker(new URL('./three/wait.ts', import.meta.url), { type: 'module' })); load.prepend(c); load.classList.add('dots')
   full = new Promise((r) => { w.onmessage = () => r(); w.onerror = () => r() }); w.postMessage({ canvas, ratio, still, size: dot(innerWidth), line: rule(innerWidth, innerHeight) }, [canvas])
 } catch { /* the words alone will do */ }

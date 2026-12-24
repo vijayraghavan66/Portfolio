@@ -6,14 +6,20 @@ const ease = (t: number) => t * t * t * (t * (6 * t - 15) + 10), clamp = (v: num
 
 /** Every project opens into a place of its own, made of the dots its drive breaks into. One cloud plays all of them, so moving to the next project reshapes the same dots. */
 export class World {
-  points: Points; u; dive = 0; private goal = 0; private morph = 1; private tell = 0; private want = 0; private wave = 9; private lean = new Vector2()
+  points: Points; u; dive = 0; private goal = 0; private morph = 1; private tell = 0; private want = 0; private wave = 9; private lean = new Vector2(); private body; private norm; private open
   constructor(small: boolean) {
-    const n = small ? 42_000 : 95_000, a = new Float32Array(n * 4), v = (x: unknown) => ({ value: x }) as { value: any }; let s = 7; const r = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646
+    const n = small ? 60_000 : 110_000, a = new Float32Array(n * 4), v = (x: unknown) => ({ value: x }) as { value: any }; let s = 7; const r = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646
     for (let i = 0; i < a.length; i++) a[i] = r()
-    const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('seed', new BufferAttribute(a, 4))
+    const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('seed', new BufferAttribute(a, 4)); g.setAttribute('body', this.body = new BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('norm', this.norm = new BufferAttribute(new Int8Array(n * 4), 4, true)); g.setAttribute('open', this.open = new BufferAttribute(new Uint8Array(n), 1, true))
     this.u = { words: v(new Vector4(-2, -2, -2, 0)), view: v(new Vector2(1, 1)), time: v(0), dive: v(0), was: v(0), now: v(0), morph: v(1), tell: v(0), wave: v(9), lean: v(this.lean), at: v(new Vector2(9, 9)), touch: v(new Vector2()), ratio: v(1), phone: v(0), drive: v(new Matrix4()), ink: v(new Color('#f4ede4')), ember: v(new Color('#ff6a2b')), steel: v(new Color('#8d99a8')) }
     this.points = new Points(g, new ShaderMaterial({ uniforms: this.u, transparent: true, depthWrite: false, depthTest: false, vertexShader, fragmentShader: 'varying vec4 vC; void main() { float d = length(gl_PointCoord - 0.5); gl_FragColor = vec4(vC.rgb, vC.a * (1.0 - smoothstep(0.32, 0.5, d))); }' }))
     this.points.frustumCulled = false; this.points.renderOrder = 9; this.points.layers.set(1); this.points.visible = false
+  }
+  /** Reads the figure that stands in Thozha's world. */
+  async load(url: string) {
+    const d = new DataView(await (await fetch(url)).arrayBuffer()), m = Math.floor(d.byteLength / 10); if (!m) return
+    for (let i = 0; i < this.body.count; i++) { const o = (i % m) * 10; this.body.setXYZ(i, d.getInt16(o, true) / 20000, d.getInt16(o + 2, true) / 20000, d.getInt16(o + 4, true) / 20000); for (let k = 0; k < 3; k++) (this.norm.array as Int8Array)[i * 4 + k] = d.getInt8(o + 6 + k); (this.open.array as Uint8Array)[i] = d.getUint8(o + 9) }
+    this.body.needsUpdate = this.norm.needsUpdate = this.open.needsUpdate = true
   }
   /** Enter a project, or change from one to another while inside. */
   enter(kind: number, still: boolean) {
@@ -40,16 +46,38 @@ export class World {
 }
 
 const vertexShader = `
-  attribute vec4 seed; uniform vec2 view, lean, at, touch; uniform vec4 words; uniform float time, dive, was, now, morph, tell, wave, ratio, phone; uniform mat4 drive; uniform vec3 ink, ember, steel; varying vec4 vC;
+  attribute vec4 seed; attribute vec3 body, norm; attribute float open; uniform vec2 view, lean, at, touch; uniform vec4 words; uniform float time, dive, was, now, morph, tell, wave, ratio, phone; uniform mat4 drive; uniform vec3 ink, ember, steel; varying vec4 vC;
   float ez(float t) { t = clamp(t, 0.0, 1.0); return t * t * t * (t * (6.0 * t - 15.0) + 10.0); }
   float wob(vec3 d, float t) { return sin(d.x * 4.0 + t * 1.7) * sin(d.y * 5.0 - t * 1.3) * sin(d.z * 4.0 + t); }
   float price(float i) { return 0.42 * sin(i * 0.31) + 0.24 * sin(i * 0.83 + 1.3) + 0.13 * sin(i * 2.17 + 0.4); }
   /* w is heat: 0 is quiet, 1 is ember, below 0 is steel */
+  /* how lit a dot is, and how big, for the shapes that care */
+  float shade = 1.0, grain = 1.0;
+  vec2 box(float t, vec2 h) { t = fract(t) * 4.0; float k = fract(t) * 2.0 - 1.0; return t < 1.0 ? vec2(k * h.x, h.y) : t < 2.0 ? vec2(h.x, -k * h.y) : t < 3.0 ? vec2(-k * h.x, -h.y) : vec2(-h.x, k * h.y); }
+  /* Thozha means friend. The figure from its own film stands between a phone and a Mac: what is said on one travels through it and becomes work on the other */
   vec4 voice(vec4 r) {
-    float a = r.x * 6.28318, y = r.y * 2.0 - 1.0, q = sqrt(1.0 - y * y); vec3 d = vec3(cos(a) * q, y, sin(a) * q);
-    if (r.z < 0.66) { float loud = 0.55 + 0.45 * sin(time * 1.1) * sin(time * 0.47 + 1.0), s = wob(d, time) * 0.34 * loud + 0.03 * sin(d.y * 26.0 - time * 5.0) * loud; return vec4(d * (0.72 + s) * (r.w < 0.12 ? r.w * 5.0 + 0.4 : 1.0), clamp(s * 4.0, 0.0, 1.0)); }
-    /* the voice itself, a ring that carries the sound */
-    float k = floor(r.y * 5.0), amp = (0.05 + 0.17 * pow(abs(sin(a * 3.0 + time * 0.8 + k)), 3.0)) * sin(a * (22.0 + k * 5.0) - time * 6.0) * (0.5 + 0.5 * sin(time * 0.9 + a)); return vec4(cos(a) * (1.22 + k * 0.035), amp, sin(a) * (1.22 + k * 0.035), 0.25 + abs(amp) * 5.0);
+    /* on a wide screen the title stands low on the left, so the phone is held up beside the face */
+    bool slim = phone > 0.5; float kit = slim ? 0.70 : 0.9; vec3 ear = slim ? vec3(-0.90, -0.34, 0.34) : vec3(-1.04, 0.20, 0.30), desk = slim ? vec3(0.69, -0.40, 0.34) : vec3(0.96, -0.30, 0.30), heart = vec3(0.0, -0.52, 0.30); float turn = 0.42 * sin(time * 0.42);
+    if (r.z < 0.80) {
+      vec3 p = body, m = norm; float up = smoothstep(-0.14, 0.06, p.y), a = up * (turn + lean.x * 0.35), c = cos(a), s = sin(a), b = up * (0.05 * sin(time * 0.6) + lean.y * 0.10), cb = cos(b), sb = sin(b);
+      p.y -= up * 0.05; p.yz = vec2(p.y * cb - p.z * sb, p.z * cb + p.y * sb); m.yz = vec2(m.y * cb - m.z * sb, m.z * cb + m.y * sb); p.y += up * 0.05; p.xz = vec2(p.x * c + p.z * s, p.z * c - p.x * s); m.xz = vec2(m.x * c + m.z * s, m.z * c - m.x * s);
+      p.y += 0.010 * sin(time * 1.1) * (1.0 - up); p += (r.xyw - 0.5) * 0.004; p = p * 1.62 + vec3(0.0, 0.02, 0.0);
+      float key = pow(max(0.0, dot(m, normalize(vec3(-0.50, 0.55, 0.65)))), 1.25), rim = pow(max(0.0, dot(m, normalize(vec3(0.85, 0.15, -0.30)))), 1.4) * smoothstep(0.05, 0.22, body.x), d = distance(p, heart), beat = exp(-pow((d - fract(time * 0.36) * 1.7) * 9.0, 2.0)) * (1.0 - fract(time * 0.36));
+      shade = (0.07 + 0.95 * key + 0.75 * rim + beat * 0.5) * (0.30 + 0.70 * open) * smoothstep(-0.02, 0.10, m.z) * smoothstep(-0.96, -0.55, p.y) * (1.0 - 0.9 * smoothstep(0.62, 1.12, abs(p.x))); grain = 0.78; return vec4(p, max(rim * 1.1, beat * 0.9));
+    }
+    shade = slim ? 1.0 - 0.9 * tell : 1.0; /* on a phone the story is read over it, so its lines step back */
+    if (r.z < 0.87) { /* the phone, listening */
+      vec2 q; float hot = 0.0; if (r.w < 0.62) q = box(r.x, vec2(0.165, 0.345)) * (r.y < 0.7 ? 1.0 : 0.93); else { float n = floor(r.x * 11.0), hgt = 0.02 + 0.13 * abs(sin(n * 1.7 + time * 2.6) * sin(n * 0.6 - time * 1.4)); q = vec2((n - 5.0) * 0.024, (r.y * 2.0 - 1.0) * hgt); hot = 0.95; }
+      grain = 0.85; return vec4(ear + kit * vec3(q.x * 0.90, q.y, q.x * -0.42), hot);
+    }
+    if (r.z < 0.945) { /* the Mac, working */
+      vec3 q; float hot = 0.0; if (r.w < 0.42) q = vec3(box(r.x, vec2(0.36, 0.23)) + vec2(0.0, 0.20), -0.06); else if (r.w < 0.66) { vec2 k = box(r.x, vec2(0.40, 0.15)); q = vec3(k.x, -0.05, k.y + 0.11); } else { float n = floor(r.x * 6.0), go = fract(time * 0.11 + n * 0.163), len = (0.24 + 0.32 * fract(n * 0.618 + floor(time * 0.11 + n * 0.163) * 0.37)) * smoothstep(0.0, 0.55, go); q = vec3(-0.29 + r.y * len, 0.36 - n * 0.062, -0.06); hot = r.y > 0.90 && go < 0.55 ? 1.0 : 0.0; }
+      grain = 0.85; return vec4(desk + kit * vec3(q.x * 0.92 + q.z * 0.30, q.y, q.z * 0.95 + q.x * 0.38), hot);
+    }
+    /* the voice going in as a wave, the work going out in steps */
+    float t = r.x, side = step(0.5, t), k = fract(t * 2.0); vec3 from = side < 0.5 ? ear + kit * vec3(0.16, 0.0, 0.0) : heart, to = side < 0.5 ? heart : desk + kit * vec3(-0.34, 0.12, 0.0); vec3 p = mix(from, to, k) + vec3(0.0, -0.10 * sin(3.1416 * k), 0.16 * sin(3.1416 * k)); float line = floor(r.y * 3.0) - 1.0;
+    if (side < 0.5) p.y += sin(k * 34.0 - time * 7.0 + line * 0.7) * 0.055 * sin(3.1416 * k) * (0.6 + 0.4 * sin(time * 1.3)) + line * 0.012; else p.y += line * 0.030 * sin(3.1416 * k);
+    float run = side < 0.5 ? 0.55 + 0.45 * sin(k * 12.0 - time * 7.0) : pow(fract(k * 2.0 - time * 0.9 + line * 0.3), 5.0); shade *= 0.30 + 0.70 * run; grain = 0.9; return vec4(p, 0.35 + 0.65 * run);
   }
   vec4 candles(vec4 r) {
     const float n = 26.0; float run = time * 0.4, i = floor(r.x * n), id = i + floor(run), x = (i - fract(run) + 0.5) / n, o = price(id), c = price(id + 1.0) + 0.04 * sin(time * 2.0) * step(n - 1.5, i), lo = min(o, c), hi = max(o, c); bool up = c >= o;
@@ -77,13 +105,14 @@ const vertexShader = `
   }
   vec4 shape(float k, vec4 r) { if (k < 0.5) return voice(r); if (k < 1.5) return candles(r); if (k < 2.5) return lanes(r); if (k < 3.5) return web(r); if (k < 4.5) return stack(r); return loop(r); }
   void main() {
-    vec4 s = shape(now, seed); float air = 0.0;
-    if (morph < 1.0) { float m = ez(morph * 1.5 - seed.w * 0.5); air = sin(3.1416 * m); vec4 o = shape(was, seed); s = mix(o, s, m); float c = cos(air * 1.6), d = sin(air * 1.6); s.xz = mat2(c, d, -d, c) * s.xz; s.xyz *= 1.0 + air * (seed.z - 0.2) * 1.3; }
+    vec4 s = shape(now, seed); float lit = shade, size = grain; shade = grain = 1.0; float air = 0.0;
+    if (morph < 1.0) { float m = ez(morph * 1.5 - seed.w * 0.5); air = sin(3.1416 * m); vec4 o = shape(was, seed); s = mix(o, s, m); lit = mix(shade, lit, m); size = mix(grain, size, m); float c = cos(air * 1.6), d = sin(air * 1.6); s.xz = mat2(c, d, -d, c) * s.xz; s.xyz *= 1.0 + air * (seed.z - 0.2) * 1.3; }
     /* the camera: a slow walk around it, led by the hand and by the reading */
-    float a = time * (now > 0.5 && now < 1.5 ? 0.0 : 0.13) + lean.x * 0.4 + tell * 1.1 + (now > 0.5 && now < 1.5 ? -0.5 + 0.10 * sin(time * 0.2) - tell * 0.8 : 0.0), b = (now > 0.5 && now < 1.5 ? 0.13 : 0.30) + lean.y * 0.16 + tell * 0.22, ca = cos(a), sa = sin(a), cb = cos(b), sb = sin(b);
+    bool him = now < 0.5; float a = him ? 0.10 * sin(time * 0.23) + lean.x * 0.18 + tell * 0.35 : time * (now < 1.5 ? 0.0 : 0.13) + lean.x * 0.4 + tell * 1.1 + (now > 0.5 && now < 1.5 ? -0.5 + 0.10 * sin(time * 0.2) - tell * 0.8 : 0.0), b = (him ? 0.02 : now < 1.5 ? 0.13 : 0.30) + lean.y * (him ? 0.06 : 0.16) + tell * (him ? 0.05 : 0.22), ca = cos(a), sa = sin(a), cb = cos(b), sb = sin(b);
     vec3 p = s.xyz; p.xz = vec2(p.x * ca + p.z * sa, p.z * ca - p.x * sa); p.yz = vec2(p.y * cb - p.z * sb, p.z * cb + p.y * sb);
-    float near = 3.6 / (3.6 - p.z), unit = (phone > 0.5 ? view.x * 0.40 : min(view.x * 0.24, view.y * 0.36)) * (1.0 + tell * 0.35);
-    vec2 mid = phone > 0.5 ? vec2(0.0, 0.26) : vec2(mix(0.24, 0.46, tell), mix(0.14, 0.0, tell)), q = mid + p.xy * near * unit * 2.0 / view;
+    /* on a phone it stands in the room between the top bar and the title, however much there is */
+    float roof = 1.0 - 128.0 / view.y, room = words.y > -1.5 ? roof - words.y : 1.1; float near = 3.6 / (3.6 - p.z), unit = (phone > 0.5 ? min(view.x * 0.40, room * view.y * 0.24) : min(view.x * 0.24, view.y * 0.36)) * (1.0 + tell * 0.35);
+    vec2 mid = phone > 0.5 ? vec2(0.0, clamp(roof - room * 0.5, 0.1, 0.6)) : vec2(mix(0.24, 0.46, tell), mix(0.14, 0.0, tell)), q = mid + p.xy * near * unit * 2.0 / view;
     /* the hand parts the dots; a touch rings through them */
     vec2 asp = vec2(view.x / view.y, 1.0), d = (q - at) * asp; float l = length(d); q += d / max(l, 0.001) / asp * exp(-l * l / 0.02) * 0.045;
     float f = length((q - touch) * asp) - wave * 1.5, ring = exp(-f * f / 0.012) * exp(-wave * 1.4) * step(wave, 4.0); q += normalize((q - touch) * asp + 0.0001) / asp * ring * 0.05;
@@ -91,9 +120,10 @@ const vertexShader = `
     float e = ez((dive - 0.10 - seed.w * 0.22) / 0.62), lift = ez(dive * 3.2 - seed.z); vec4 w = projectionMatrix * viewMatrix * drive * vec4((seed.x - 0.5) * 1.06, 0.154 + lift * (0.12 + seed.w * 0.5), seed.y * 1.12 + 1.28, 1.0); vec2 from = w.xy / w.w;
     float fly = sin(3.1416 * e); vec2 mv = mix(from, q, e); mv += vec2(sin(mv.y * 5.0 + seed.x * 6.28), cos(mv.x * 5.0 + seed.y * 6.28)) * fly * (0.10 + 0.22 * seed.z);
     float heat = max(s.w, max(ring * 1.2, max(fly * 0.75 * seed.y, air * 0.8 * seed.y))); vec3 c = heat < 0.0 ? mix(ink * 0.75, steel, -heat) : mix(ink * 0.75, ember * 1.35, clamp(heat, 0.0, 1.0));
-    float deep = clamp(0.35 + (near - 0.72) * 1.05, 0.22, 1.0), al = mix(0.75, deep * mix(1.0, phone > 0.5 ? 0.05 : 0.85, tell), e) * smoothstep(0.0, 0.10, dive - seed.z * 0.08);
+    float deep = clamp(0.35 + (near - 0.72) * 1.05, 0.22, 1.0), al = mix(0.75, deep * mix(1.0, phone > 0.5 ? 0.02 : 0.85, tell), e) * smoothstep(0.0, 0.10, dive - seed.z * 0.08);
     /* nothing bright stands behind words: the title, the lines under it, then the column being read */
     float under = 1.0 - smoothstep(words.y - 0.02, words.y + 0.12, mv.y), left = 1.0 - smoothstep(words.x - 0.02, words.x + 0.14, mv.x), low = 1.0 - smoothstep(words.z - 0.04, words.z + 0.08, mv.y), col = phone > 0.5 ? 0.0 : 1.0 - smoothstep(-0.10, 0.12, mv.x);
     al *= 1.0 - 0.93 * smoothstep(0.35, 0.95, dive) * mix(max(under * left, low), col, smoothstep(0.1, 0.8, tell));
-    gl_Position = vec4(mv, 0.0, 1.0); gl_PointSize = al < 0.01 ? 0.0 : max(1.7, mix(1.5, (0.95 + 0.9 * seed.z) * near * (1.0 + 0.35 * clamp(heat, 0.0, 1.0)), e) * ratio) + 1.0; vC = vec4(c, al);
+    al *= mix(1.0, lit, e);
+    gl_Position = vec4(mv, 0.0, 1.0); gl_PointSize = al < 0.01 ? 0.0 : max(1.7, mix(1.5, (0.95 + 0.9 * seed.z) * size * near * (1.0 + 0.35 * clamp(heat, 0.0, 1.0)), e) * ratio) + 1.0; vC = vec4(c, al);
   }`

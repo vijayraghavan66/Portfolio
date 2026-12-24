@@ -121,7 +121,7 @@ html:not(.js) .js { display: none; }
 .shot { width: calc(100% - 2 * var(--gut)); margin: clamp(3rem, 6vw, 6rem) var(--gut) 0; border-radius: 6px; }
 
 @media (max-width: 760px) {
-  #bar { display: block; padding-block: 0.9rem; } .wordmark, .status { display: none; } .project .wordmark { display: block; } .project #bar nav { display: none; }
+  #bar { display: block; padding-block: 0.9rem; } #bar::before { bottom: -0.9rem; background: linear-gradient(#070605 62%, #07060500); } .wordmark, .status { display: none; } .project .wordmark { display: block; } .project #bar nav { display: none; }
   #bar nav { justify-self: stretch; justify-content: space-between; }
   .hero h1, span.fit.name { font-size: 21.6vw; line-height: 0.86; white-space: normal; } .word { display: block; }
   .hero { padding-top: 4.6rem; } .intro-row { grid-template-columns: 1fr; row-gap: 0.7rem; } .intro-row > * { grid-column: 1 !important; justify-self: start !important; } .intro-row .links { margin: 0; }
@@ -129,6 +129,7 @@ html:not(.js) .js { display: none; }
   .map { align-content: space-between; padding-bottom: 3svh; } .map > dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem 1.2rem; } .map dl > div { grid-column: auto; } .map dt { font-size: 0.9rem; } .map dd { font-size: 1rem; } .map svg { display: none; }
   #work { height: auto; min-height: 150svh; } .rack { min-height: 100svh; height: auto; padding-top: 4.4rem; } .bays { width: 100%; grid-template-columns: 1fr; } .bay { grid-template-columns: 1fr auto; align-items: center; min-height: 3.1rem; padding: 0.4rem 0; } .bay h3 { font-size: 1.35rem; } .bay span:not(.tag) { font-size: 0; } .bay .tag { margin: 0; }
 .facts .lead, .facts .links { grid-column: 1 / -1; } .facts .links { justify-content: flex-start; margin-top: 0.6rem; } .tale { width: auto; gap: 16svh; }
+  #about { padding-top: 14svh; padding-bottom: 3rem; } #contact { margin-top: 12svh; }
   .portrait, .bio, #about .say { grid-column: 1 / -1; } .kit :is(dt, dd) { grid-column: 1 / -1; }
 }
 

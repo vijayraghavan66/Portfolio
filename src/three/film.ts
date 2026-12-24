@@ -64,18 +64,21 @@ export class Lens {
         /* the half size picture already carries the glow */
         if (lit > 0.5 && wide > 0.01) { vec4 b = texture2D(soft, vUv); c = mix(c, film(b.rgb), max(smoothstep(1.0, 3.0, coc(dist(vUv))), min(1.0, b.a))); }
         c *= 1.0 - dot(q, q) * 0.4;
-        float side = veil > 0.0 ? vUv.x : 1.0 - vUv.x; c = mix(c, deep, abs(veil) * (1.0 - smoothstep(0.36, 0.6, side)) * 0.99); c = mix(c, deep, low * max((1.0 - smoothstep(lift - 0.24, lift, vUv.y)) * 0.985, smoothstep(0.88, 1.0, vUv.y) * 0.9));
+        float side = veil > 0.0 ? vUv.x : 1.0 - vUv.x; c = mix(c, deep, abs(veil) * (1.0 - smoothstep(0.36, 0.6, side)) * 0.99); c = mix(c, deep, low * max((1.0 - smoothstep(lift - 0.24, lift, vUv.y)) * 0.998, smoothstep(0.88, 1.0, vUv.y) * 0.9));
         c = pow(c, vec3(1.0 / 2.2)); c += (rnd(vUv) - 0.5) * 0.012; gl_FragColor = vec4(c, 1.0); }` })
     this.dof = new FullScreenQuad(this.d); this.out = new FullScreenQuad(this.o)
   }
   /** Shaders are built for the kind of picture they draw into, so anything that prepares them ahead of time needs this one. */
   get target() { return this.a }
-  size(w: number, h: number) { this.a.setSize(w, h); this.c.setSize(w, h); this.b.setSize(w >> 1, h >> 1); this.bloom.setSize(w >> 1, h >> 1); const k = h / 900; this.d.uniforms.px.value.set(k / w, k / h); this.o.uniforms.px.value.set(1 / w, 1 / h) }
+  /** The lit picture can be smaller than the screen; the dots never are, since they are cheap to draw and show it at once. */
+  size(w: number, h: number, W: number, H: number) { this.a.setSize(w, h); this.c.setSize(W, H); this.b.setSize(w >> 1, h >> 1); this.bloom.setSize(w >> 1, h >> 1); const k = h / 900; this.d.uniforms.px.value.set(k / w, k / h); }
+  /** Draws the lit picture into a few pixels nobody sees. A graphics card puts away what it has not used for a while, and fetching it back takes long enough to notice. */
+  warm(r: WebGLRenderer, s: Scene, c: PerspectiveCamera) { const a = this.a; a.scissor.set(0, 0, 4, 4); a.scissorTest = true; r.setRenderTarget(a); r.clear(); r.render(s, c); r.setRenderTarget(null); a.scissor.set(0, 0, a.width, a.height); a.scissorTest = false }
   /** `lit` is false while only the portrait is on screen: nothing glows and nothing is out of focus. */
   render(r: WebGLRenderer, s: Scene, c: PerspectiveCamera, o: { focus: number; wide: number; veil: number; low: number; time: number; lit: boolean }) {
     const into = o.lit ? this.a : this.c; r.setRenderTarget(into); r.clear(); r.render(s, c)
     const u = this.d.uniforms; u.near.value = c.near; u.far.value = c.far; u.focus.value = o.focus; u.wide.value = o.wide
     if (o.lit) { r.setRenderTarget(this.b); this.dof.render(r); this.bloom.render(r, this.a, this.b, 0, false) }
-    const v = this.o.uniforms; v.t.value = into.texture; v.lit.value = +o.lit; v.time.value = o.time % 10; v.veil.value = o.veil; v.low.value = o.low; v.lift.value = c.aspect < 0.9 ? 0.5 : 0.36; r.setRenderTarget(null); this.out.render(r)
+    const v = this.o.uniforms; v.t.value = into.texture; v.px.value.set(1 / into.width, 1 / into.height); v.lit.value = +o.lit; v.time.value = o.time % 10; v.veil.value = o.veil; v.low.value = o.low; v.lift.value = c.aspect < 0.9 ? 0.5 : 0.36; r.setRenderTarget(null); this.out.render(r)
   }
 }

@@ -33,6 +33,7 @@ npm test           # browser tests against the preview build
 | Words on the homepage | `index.html` |
 | Skills | `index.html` (the server labels and the list in About) and `resume.html` |
 | Colours, type, layout | `src/styles.css` |
+| Thozha's figure | `voice` in `src/three/world.ts`, drawn from `public/thozha.bin`: 36,000 dots sampled from the figure in the ThozhaWebsite repository, whose base mesh is MakeHuman (CC0) |
 | The opening portrait | `src/three/portrait.ts`, drawn from `public/portrait-tone.webp` and `portrait-edge.webp` |
 | The loading screen and the opening | `src/three/wait.ts` and `dots.ts` (the line and its words), `portrait.ts` (how they become the face and the name) |
 | The projects' own places | `src/three/world.ts` |

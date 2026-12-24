@@ -209,3 +209,9 @@ test('a project page of its own opens into the same place', async ({ page }) => 
 test('any key or scroll hurries the opening along', async ({ page }) => {
   await page.goto('?debug'); await page.locator('html.playing').waitFor(); const t = Date.now(); await page.keyboard.press('Shift'); await page.locator('html:not(.playing)').waitFor(); expect(Date.now() - t).toBeLessThan(2400)
 })
+
+test('the dots stay sharp and Thozha has its figure', async ({ page }) => {
+  await page.goto('./?debug'); await page.waitForSelector('html.live', { timeout: 25_000 })
+  const got = await page.evaluate(() => { const s = (window as any).stage, c = document.querySelector<HTMLCanvasElement>('#server')!, b = s.world.points.geometry.attributes.body.array as Float32Array; let filled = 0; for (let i = 0; i < b.length; i += 3) if (b[i] || b[i + 1] || b[i + 2]) filled++; return { scale: c.width / c.clientWidth, want: Math.min(devicePixelRatio, matchMedia('(pointer: coarse)').matches ? 2.5 : 2), filled: filled / (b.length / 3) } })
+  expect(got.scale).toBeCloseTo(got.want, 1); expect(got.filled).toBeGreaterThan(0.99)
+})
