@@ -4,17 +4,17 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Thozha | Vijay Raghavan</title>
-    <link rel="modulepreload" crossorigin href="/Portfolio/assets/journey-bOPpRTZM.js" />
+    <link rel="modulepreload" crossorigin href="/Portfolio/assets/journey-Zn3Ztzgg.js" />
     <meta name="description" content="A personal AI assistant for your phone and Mac. Ask by voice or text, and it checks with you before it does anything that matters." />
     
     <link rel="icon" href="/Portfolio/favicon.svg" type="image/svg+xml" />
     <noscript><style>#load{display:none!important}.loading{overflow:auto!important}.loading #bar{opacity:1!important}</style></noscript>
-    <script type="module" crossorigin src="/Portfolio/assets/thozha-ZGo_z0Xt.js"></script>
+    <script type="module" crossorigin src="/Portfolio/assets/thozha-DbF6ELtY.js"></script>
     <link rel="modulepreload" crossorigin href="/Portfolio/assets/wdth-eNOxEGHD.js">
     <link rel="modulepreload" crossorigin href="/Portfolio/assets/preload-helper-BMHfMOh9.js">
     <link rel="stylesheet" crossorigin href="/Portfolio/assets/wdth-o_DqZ8gB.css">
     <link rel="stylesheet" crossorigin href="/Portfolio/assets/preload-helper-DE-naCHy.css">
-    <link rel="stylesheet" crossorigin href="/Portfolio/assets/thozha-D9ZaDc7h.css">
+    <link rel="stylesheet" crossorigin href="/Portfolio/assets/thozha-DewF8QqC.css">
   </head>
   <body class="project thozha">
     <a class="skip" href="#main">Skip to content</a>
@@ -22,15 +22,19 @@
     <header id="bar">
       <a class="wordmark" href="/Portfolio/">Vijay Raghavan</a>
       <p class="status" aria-hidden="true"></p>
-      <nav aria-label="Main"><a href="/Portfolio/#work">All projects</a><a href="#facts">Skip the film</a></nav>
+      <nav aria-label="Main"><a href="/Portfolio/#work">All projects</a>
+        <details class="toc js"><summary>Contents</summary><ol>
+          <li><a href="#film">One request</a></li>
+          <li><a href="#kural">Kural, the voice</a></li><li><a href="#routing">Choosing a model</a></li><li><a href="#crew">Crew, the specialists</a></li><li><a href="#pilot">Pilot, on your Mac</a></li><li><a href="#inai">Inai, on your phone</a></li><li><a href="#verify">Checking the work</a></li><li><a href="#teach">Teach</a></li><li><a href="#data">Your data</a></li><li><a href="#upcoming">Upcoming</a></li>
+          <li><a href="#facts">About the project</a></li></ol></details></nav>
     </header>
     <canvas id="server" aria-hidden="true"></canvas>
     <main id="main">
       <section class="cover" data-t="0">
         <h1 class="say">Thozha</h1>
-        <div class="facts"><p class="lead">A personal AI assistant for your phone and Mac. Ask by voice or text, and it checks with you before it does anything that matters.</p><p class="links"><a href="https://github.com/vijayraghavan66/Thozha">Thozha on GitHub</a><a href="https://github.com/vijayraghavan66/ThozhaWebsite">Its website's code</a></p><p class="hint">Scroll to follow one request all the way down, or <a href="#facts">go straight to the facts</a>.</p></div>
+        <div class="facts"><p class="lead">A personal AI assistant for your phone and Mac. Ask by voice or text, and it checks with you before it does anything that matters.</p><p class="links"><a href="https://github.com/vijayraghavan66/Thozha">Thozha on GitHub</a><a href="https://github.com/vijayraghavan66/ThozhaWebsite">Its website's code</a></p><p class="actions begin"><a class="btn main" href="#walk">Walk through the app</a><a class="btn" href="#film">Follow one request</a></p></div>
       </section>
-      <section class="beat" data-t="1"><div><h2>Someone asks</h2><p>“Build me a snake game. Test it before you show me.” What follows is one request, drawn from the inside.</p></div></section>
+      <section class="beat" id="film" data-t="1"><div><h2>Someone asks</h2><p>“Build me a snake game. Test it before you show me.” What follows is one request, drawn from the inside.</p></div></section>
       <section class="beat" data-t="2"><div><h2>Return</h2><p>Their part is over. Everything from here on happens under the keys.</p></div></section>
       <section class="beat" data-t="3"><div><h2>It becomes a task</h2><p>The request travels with a key of its own. If it is ever sent twice, the second copy finds the first and no second job begins.</p></div></section>
       <section class="beat" data-t="4"><div><h2>Into the chip</h2><p>The work runs on your own Mac. Look closer.</p></div></section>
@@ -43,14 +47,24 @@
       <section class="beat" data-t="11"><div><h2>Done</h2><p>Only a task that passes its checks is called complete. The answer goes back the way the request came.</p></div></section>
       <section class="beat last" data-t="12"><div><h2>And there it is</h2><p>One sentence in, one snake game out.</p><div class="actions js"><button type="button" class="btn main" id="take">Play it</button></div>
         <div class="pad" hidden><button type="button" class="btn" data-key="ArrowLeft" aria-label="Left">←</button><button type="button" class="btn" data-key="ArrowUp" aria-label="Up">↑</button><button type="button" class="btn" data-key="ArrowDown" aria-label="Down">↓</button><button type="button" class="btn" data-key="ArrowRight" aria-label="Right">→</button></div></div></section>
+      <section class="beat walk" id="walk" data-t="13"><div><div class="in"><h2>That was one request</h2><p>Here is the rest of the app, one part at a time. Each of the next stops can be tried. They are small simulations that run in this page, so nothing is recorded or sent.</p></div></div></section>
+      <section class="beat walk" id="kural" data-t="14"><div><div class="in"><h2>Kural listens, and lets you cut in</h2><p><b lang="ta">குரல்</b> means voice. You talk to Thozha the way you talk to a friend, and it stops mid-sentence when you do.</p><p class="now js" role="status"></p><div class="talk js"></div><div class="actions js"><button type="button" class="btn main" data-do="cut">Interrupt</button><button type="button" class="btn" data-do="replay">Play again</button></div><div class="actions js pick" role="group" aria-label="Voice"><button type="button" class="btn small" data-do="voice:0">Aoede</button><button type="button" class="btn small" data-do="voice:1">Puck</button><button type="button" class="btn small" data-do="voice:2">Charon</button><button type="button" class="btn small" data-do="voice:3">Kore</button><button type="button" class="btn small" data-do="voice:4">Fenrir</button></div></div></div></section>
+      <section class="beat walk" id="routing" data-t="15"><div><div class="in"><h2>The right model for the job</h2><p>Talking, coding and private work want different things. Pick a request and see where it goes.</p><p class="now js" role="status"></p><div class="talk js"></div><div class="actions js pick column" role="group" aria-label="Request"><button type="button" class="btn" data-do="route:0">What’s on my calendar?</button><button type="button" class="btn" data-do="route:1">Fix this failing test</button><button type="button" class="btn" data-do="route:2">Summarise this offline</button></div></div></div></section>
+      <section class="beat walk" id="crew" data-t="16"><div><div class="in"><h2>A plan, then a small team</h2><p>Bigger jobs go to Crew: a planner, a researcher, a coder and a verifier. They work in the background while you keep talking.</p><p class="now js" role="status"></p><div class="talk js"></div><div class="actions js"><button type="button" class="btn main" data-do="steer">Change something</button><button type="button" class="btn" data-do="stop">Cancel</button><button type="button" class="btn" data-do="crew">Start again</button></div></div></div></section>
+      <section class="beat walk" id="pilot" data-t="17"><div><div class="in"><h2>It works where you can see it</h2><p>Pilot uses your Mac for you. Nizhal, <b lang="ta">நிழல்</b>, is the shadow cursor that shows every move. Vizhi, <b lang="ta">விழி</b>, is the eye that reads the screen to check the answer.</p><p class="now js" role="status"></p><div class="talk js"></div><div class="actions js"><button type="button" class="btn main" data-do="sum">Another sum</button><button type="button" class="btn" data-do="again">Run it again</button></div></div></div></section>
+      <section class="beat walk" id="inai" data-t="18"><div><div class="in"><h2>Nothing risky without your yes</h2><p>Inai, <b lang="ta">இணை</b>, is Thozha on your Android phone. Answer here, or press the buttons on the phone.</p><p class="now js" role="status"></p><div class="talk js"></div><div class="actions js"><button type="button" class="btn main" data-do="say:yes">Approve once</button><button type="button" class="btn" data-do="say:no">Reject</button><button type="button" class="btn" data-do="say:halt">Stop all tasks</button><button type="button" class="btn" data-do="say:wait">Ask again</button></div></div></div></section>
+      <section class="beat walk" id="verify" data-t="19"><div><div class="in"><h2>Checked, not just claimed</h2><p>A separate verifier runs the work again. If something was not covered, the report says so.</p><p class="now js" role="status"></p><div class="talk js"></div><div class="actions js"><button type="button" class="btn" data-do="check">Run the check again</button></div></div></div></section>
+      <section class="beat walk" id="teach" data-t="20"><div><div class="in"><h2>Show it once</h2><p>Teach watches one job you agree to, and turns it into steps you can edit. They are saved switched off.</p><p class="now js" role="status"></p><div class="talk js"></div><div class="lesson js"></div></div></div></section>
+      <section class="beat walk" id="data" data-t="21"><div><div class="in"><h2>Your desk, your data</h2><p>You choose what may leave your Mac. You can read, correct or erase what Thozha remembers, and stop everything at once.</p><p class="now js" role="status"></p><div class="talk js"></div><div class="actions js"><button type="button" class="btn" data-do="local" aria-pressed="true">Keep it on this Mac</button><button type="button" class="btn" data-do="halt" aria-pressed="false">Stop everything</button></div></div></div></section>
+      <section class="beat walk" id="upcoming" data-t="22"><div><div class="in"><h2>Still to come</h2><p>These are not finished, so they are only outlines for now.</p><div class="talk js" role="status"></div><ul class="soon"><li><button type="button" class="btn small js" data-do="next:0">Pairing over Wi-Fi</button><span class="plain"><b>Pairing over Wi-Fi.</b> Your phone pairs over a cable today. Pairing over your own Wi-Fi is written, but not switched on yet.</span></li><li><button type="button" class="btn small js" data-do="next:1">Fully offline</button><span class="plain"><b>Fully offline.</b> A local model can already answer. Listening and speaking without a connection still have to be proven.</span></li><li><button type="button" class="btn small js" data-do="next:2">Windows and Linux</button><span class="plain"><b>Windows and Linux.</b> Most of the code is shared, but so far it has only been tried on a Mac.</span></li><li><button type="button" class="btn small js" data-do="next:3">In the browser</button><span class="plain"><b>In the browser.</b> History, memory and tasks, from any browser on your network.</span></li><li><button type="button" class="btn small js" data-do="next:4">More from Teach</button><span class="plain"><b>More from Teach.</b> A taught workflow can open your apps today. Clicking and typing for you come next.</span></li></ul></div></div></section>
       <div class="tale" id="facts">
-        <section data-t="13"><h2>The problem</h2><p>An assistant that can act on your devices is only useful if you can trust it. Thozha takes a request on the phone, works on it on the Mac, and shows what it did.</p></section>
-        <section><h2>My contribution</h2><p>Thozha is built on OpenJarvis, an open-source project from Stanford. My work is the Android app, and the link that lets the phone and the Mac work together.</p><ul class="points"><li>Live voice calls, streamed from the Mac to the phone</li><li>Actions that matter wait for approval on the phone</li><li>Every task keeps a timeline, so nothing happens out of sight</li></ul></section>
+        <section data-t="23"><h2>The problem</h2><p>An assistant that can act on your devices is only useful if you can trust it. Thozha takes a request on the phone, works on it on the Mac, and shows what it did.</p></section>
+        <section><h2>My contribution</h2><p>My work is the Android app, and the link that lets the phone and the Mac work together.</p><ul class="points"><li>Live voice calls, streamed from the Mac to the phone</li><li>Actions that matter wait for approval on the phone</li><li>Every task keeps a timeline, so nothing happens out of sight</li></ul></section>
         <section><h2>Built with</h2><p>Kotlin, Jetpack Compose, Python, WebSockets</p></section>
-        <section><h2>About this film</h2><p>It is an illustration, not a recording. The steps, the approval and the repeated check follow how Thozha handles a task. The city is made up.</p></section>
+        <section><h2>About this page</h2><p>It is an illustration, not a recording. The steps, the approvals and the checks follow how Thozha is built. The city, the requests and the answers are made up. The desktop version starts from Mark LVIII, an assistant by FatihMakes.</p></section>
         <section><h2>Year</h2><p>2026</p></section>
       </div>
-      <a class="onward" data-t="14" href="/Portfolio/work/papertrade.html"><span>Next project</span><b>PaperTrade</b></a>
+      <a class="onward" data-t="24" href="/Portfolio/work/papertrade.html"><span>Next project</span><b>PaperTrade</b></a>
     </main>
   </body>
 </html>
