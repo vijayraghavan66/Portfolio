@@ -1,0 +1,16 @@
+/* Thozha's own page: one request, followed down into the chip and back */
+.hint { grid-column: 1 / -1; margin-top: 1rem; color: var(--soft); } .hint a { text-underline-offset: 0.3em; } .flat .hint, html:not(.js) .hint { display: none; }
+.thozha { --n: 5; }
+.thozha .status { font-weight: 500; color: #9cb99a; } .thozha .status:not(:empty)::before { content: ''; display: inline-block; width: 0.5em; height: 0.5em; margin-right: 0.6em; border-radius: 50%; background: currentColor; vertical-align: 0.1em; }
+.thozha .status[data-state='waiting'] { color: #d6b77c; } .thozha .status[data-state='failed'] { color: #d28a80; }
+.beat { height: 190svh; padding: 0 var(--gut); } .beat > div { position: sticky; top: 0; height: 100svh; max-width: 27rem; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; padding: 6rem 0 clamp(2rem, 6svh, 4rem); }
+.beat h2 { font-size: clamp(1.9rem, 2.9vw, 3.6rem); } .beat p { margin-top: 0.8rem; font-size: clamp(1.1rem, 1.35vw, 1.4rem); line-height: 1.4; color: #cfc7bc; } .beat .btn { margin-top: 1.3rem; } .pad { display: flex; gap: 0.4rem; } .pad[hidden] { display: none; } .pad .btn { width: 3.2rem; padding: 0; font-size: 1.2rem; margin-top: 0.6rem; }
+.beat .actions .btn { margin-top: 1.3rem; } .last { height: 230svh; } .thozha .tale { padding-top: 30svh; }
+:is(.flat, html:not(.js)) .beat { height: auto; } :is(.flat, html:not(.js)) .beat > div { position: static; height: auto; padding: 1.6rem 0; } .flat .last .actions { display: none; }
+@media (max-width: 760px) {
+  .thozha #bar { display: flex; justify-content: space-between; } .thozha .status { display: block; } .beat > div { max-width: none; padding-bottom: 5svh; } .beat h2 { font-size: 2rem; } .pad .btn { width: 3.6rem; min-height: 3.2rem; }
+}
+@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
+  .js:not(.flat) .beat { view-timeline: --beat; } .js:not(.flat) .beat > div { animation: beat linear both; animation-timeline: --beat; animation-range: cover; } .js.live .thozha .cover > * { animation: leave linear both; animation-timeline: scroll(); animation-range: 4svh 46svh; }
+  @keyframes beat { 0%, 32% { opacity: 0; transform: translateY(1.2rem); visibility: hidden; } 33% { visibility: visible; } 41%, 60% { opacity: 1; transform: none; } 68%, 100% { opacity: 0; visibility: hidden; transform: translateY(-0.6rem); } }
+} }

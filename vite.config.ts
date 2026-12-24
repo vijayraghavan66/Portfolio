@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { defineConfig } from 'vite'
 
@@ -25,7 +25,8 @@ projects.forEach((p, i) => {
     image: p.image ? `<img class="shot" src="/${p.image}" alt="${esc(p.imageAlt ?? '')}" loading="lazy" />` : '',
     nextSlug: next.slug, nextTitle: esc(next.title), robots: p.sample ? '<meta name="robots" content="noindex" />' : '',
   }
-  writeFileSync(at(`work/${p.slug}.html`), shell.replace(/\{\{(\w+)\}\}/g, (_, k) => v[k]))
+  const own = at(`src/${p.slug}/page.html`), page = existsSync(own) ? readFileSync(own, 'utf8') : shell /* a project can have a page of its own */
+  writeFileSync(at(`work/${p.slug}.html`), page.replace(/\{\{(\w+)\}\}/g, (_, k) => v[k]))
 })
 
 // The site is served from a repository subpath on GitHub Pages.
@@ -33,12 +34,12 @@ export default defineConfig({
   base: '/Portfolio/',
   plugins: [{
     name: 'projects',
-    configureServer(server) { const f = [at('content/projects.json'), at('src/project.template.html')]; server.watcher.add(f); server.watcher.on('change', (c) => { if (f.includes(c)) void server.restart() }) },
+    configureServer(server) { const f = [at('content/projects.json'), at('src/project.template.html'), at('src/thozha/page.html')]; server.watcher.add(f); server.watcher.on('change', (c) => { if (f.includes(c)) void server.restart() }) },
     transformIndexHtml: { order: 'pre', handler: (html) => html.replace('<!-- projects -->', cards.replaceAll('%BASE_URL%', '/Portfolio/')).replace('<!-- resume-projects -->', resume) },
   }, {
     // The 3D code is asked for with the page itself, not only once the first script has run.
     name: 'preload-3d',
-    transformIndexHtml: { order: 'post', handler: (html, { bundle, filename }) => { const f = Object.values(bundle ?? {}).find((c) => c.type === 'chunk' && c.name === 'stage'); return f && !filename.endsWith('resume.html') ? html.replace('</title>', `</title>\n    <link rel="modulepreload" crossorigin href="/Portfolio/${f.fileName}" />`) : html } },
+    transformIndexHtml: { order: 'post', handler: (html, { bundle, filename }) => { const f = Object.values(bundle ?? {}).find((c) => c.type === 'chunk' && c.name === (html.includes('data-t=') ? 'journey' : 'stage')); return f && !filename.endsWith('resume.html') ? html.replace('</title>', `</title>\n    <link rel="modulepreload" crossorigin href="/Portfolio/${f.fileName}" />`) : html } },
   }],
   build: {
     target: 'es2022',

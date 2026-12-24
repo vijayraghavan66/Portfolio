@@ -53,8 +53,8 @@ export class Lens {
           float d = dist(u), c = coc(d); bool behind = d > d0; if (behind) c = min(c, c0 * 1.4);
           float w = smoothstep(r - 2.0, r + 1.0, c); sum += min(texture2D(t, u).rgb, vec3(9.0)) * w; n += w; if (!behind) spill += w; } }
         gl_FragColor = vec4(min(sum / n, vec3(3.6)), clamp(spill * 3.0 / ${taps}.0, 0.0, 1.0)); /* capped, so a bright edge stays an edge */ }` })
-    this.o = new ShaderMaterial({ depthTest: false, depthWrite: false, vertexShader, uniforms: { t: tex(this.a.texture), soft: tex(this.b.texture), glow: tex((this.bloom as unknown as { renderTargetsHorizontal: WebGLRenderTarget[] }).renderTargetsHorizontal[0].texture), lit: { value: 1 }, z, near, far, focus, wide, px: { value: new Vector2() }, time: { value: 0 }, veil: { value: 0 }, low: { value: 0 }, lift: { value: 0.4 }, deep: { value: new Color('#070605') } }, fragmentShader: `
-      uniform sampler2D t, soft, glow; uniform vec2 px; uniform float time, veil, low, lift, lit; uniform vec3 deep; varying vec2 vUv; ${blur}
+    this.o = new ShaderMaterial({ depthTest: false, depthWrite: false, vertexShader, uniforms: { t: tex(this.a.texture), soft: tex(this.b.texture), glow: tex((this.bloom as unknown as { renderTargetsHorizontal: WebGLRenderTarget[] }).renderTargetsHorizontal[0].texture), lit: { value: 1 }, z, near, far, focus, wide, px: { value: new Vector2() }, time: { value: 0 }, veil: { value: 0 }, low: { value: 0 }, lift: { value: 0.4 }, fade: { value: 0 }, tint: { value: new Color('#070605') }, deep: { value: new Color('#070605') } }, fragmentShader: `
+      uniform sampler2D t, soft, glow; uniform vec2 px; uniform float time, veil, low, lift, lit, fade; uniform vec3 deep, tint; varying vec2 vUv; ${blur}
       vec3 film(vec3 x) { x *= 0.82; return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
       vec3 raw(vec2 u) { return min(texture2D(t, u).rgb, vec3(3.6)); }
       float rnd(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233)) + time) * 43758.5453); }
@@ -65,7 +65,7 @@ export class Lens {
         if (lit > 0.5 && wide > 0.01) { vec4 b = texture2D(soft, vUv); c = mix(c, film(b.rgb), max(smoothstep(1.0, 3.0, coc(dist(vUv))), min(1.0, b.a))); }
         c *= 1.0 - dot(q, q) * 0.4;
         float side = veil > 0.0 ? vUv.x : 1.0 - vUv.x; c = mix(c, deep, abs(veil) * (1.0 - smoothstep(0.36, 0.6, side)) * 0.99); c = mix(c, deep, low * max((1.0 - smoothstep(lift - 0.24, lift, vUv.y)) * 0.998, smoothstep(0.88, 1.0, vUv.y) * 0.9));
-        c = pow(c, vec3(1.0 / 2.2)); c += (rnd(vUv) - 0.5) * 0.012; gl_FragColor = vec4(c, 1.0); }` })
+        c = mix(c, tint, fade); c = pow(c, vec3(1.0 / 2.2)); c += (rnd(vUv) - 0.5) * 0.012; gl_FragColor = vec4(c, 1.0); }` })
     this.dof = new FullScreenQuad(this.d); this.out = new FullScreenQuad(this.o)
   }
   /** Shaders are built for the kind of picture they draw into, so anything that prepares them ahead of time needs this one. */
@@ -75,10 +75,10 @@ export class Lens {
   /** Draws the lit picture into a few pixels nobody sees. A graphics card puts away what it has not used for a while, and fetching it back takes long enough to notice. */
   warm(r: WebGLRenderer, s: Scene, c: PerspectiveCamera) { const a = this.a; a.scissor.set(0, 0, 4, 4); a.scissorTest = true; r.setRenderTarget(a); r.clear(); r.render(s, c); r.setRenderTarget(null); a.scissor.set(0, 0, a.width, a.height); a.scissorTest = false }
   /** `lit` is false while only the portrait is on screen: nothing glows and nothing is out of focus. */
-  render(r: WebGLRenderer, s: Scene, c: PerspectiveCamera, o: { focus: number; wide: number; veil: number; low: number; time: number; lit: boolean }) {
+  render(r: WebGLRenderer, s: Scene, c: PerspectiveCamera, o: { focus: number; wide: number; veil: number; low: number; time: number; lit: boolean; fade?: number; tint?: Color }) {
     const into = o.lit ? this.a : this.c; r.setRenderTarget(into); r.clear(); r.render(s, c)
     const u = this.d.uniforms; u.near.value = c.near; u.far.value = c.far; u.focus.value = o.focus; u.wide.value = o.wide
     if (o.lit) { r.setRenderTarget(this.b); this.dof.render(r); this.bloom.render(r, this.a, this.b, 0, false) }
-    const v = this.o.uniforms; v.t.value = into.texture; v.px.value.set(1 / into.width, 1 / into.height); v.lit.value = +o.lit; v.time.value = o.time % 10; v.veil.value = o.veil; v.low.value = o.low; v.lift.value = c.aspect < 0.9 ? 0.5 : 0.36; r.setRenderTarget(null); this.out.render(r)
+    const v = this.o.uniforms; v.t.value = into.texture; v.px.value.set(1 / into.width, 1 / into.height); v.lit.value = +o.lit; v.time.value = o.time % 10; v.veil.value = o.veil; v.low.value = o.low; v.fade.value = o.fade ?? 0; if (o.tint) v.tint.value.copy(o.tint); v.lift.value = c.aspect < 0.9 ? 0.5 : 0.36; r.setRenderTarget(null); this.out.render(r)
   }
 }

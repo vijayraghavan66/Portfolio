@@ -203,7 +203,7 @@ test('each project has a place of its own, its links, and a story to scroll', as
 })
 
 test('a project page of its own opens into the same place', async ({ page }) => {
-  await page.goto('work/thozha.html?debug'); await page.locator('html.live').waitFor(); await expect.poll(() => page.evaluate(() => (window as any).stage.world.dive), { timeout: 9000 }).toBe(1); await expect(page.locator('.cover .links a')).toHaveCount(2)
+  await page.goto('work/papertrade.html?debug'); await page.locator('html.live').waitFor(); await expect.poll(() => page.evaluate(() => (window as any).stage.world.dive), { timeout: 9000 }).toBe(1); await expect(page.locator('.cover .links a')).toHaveCount(projects.find((p) => p.slug === 'papertrade')!.links.length)
 })
 
 test('any key or scroll hurries the opening along', async ({ page }) => {

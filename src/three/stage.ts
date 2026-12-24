@@ -207,7 +207,7 @@ export class Stage {
 const refresh = () => new Promise<number>((done) => { const t: number[] = []; setTimeout(() => done(16), 400); const k = (n: number) => { t.push(n); if (t.length < 12) requestAnimationFrame(k); else done(t.slice(1).map((v, i) => v - t[i]).sort((a, b) => a - b)[5]) }; requestAnimationFrame(k) })
 
 /** What the metal reflects: a dark room with one long overhead softbox and two strips. */
-function studio(renderer: WebGLRenderer): Texture {
+export function studio(renderer: WebGLRenderer): Texture {
   const s = new Scene(), sky = new MeshBasicMaterial({ color: new Color(0.018, 0.019, 0.021), side: BackSide }); s.add(new Mesh(new SphereGeometry(10, 32, 16), sky))
   const lamp = (w: number, h: number, x: number, y: number, z: number, k: number, tint = '#ffffff') => { const m = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ color: new Color(tint).multiplyScalar(k), side: 2 })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m) }
   lamp(9, 2.6, -1, 7.5, 1, 9, '#fbfcff'); lamp(0.5, 9, -8, 1.5, 3, 11); lamp(0.5, 8, 8, 1.5, 0, 11, '#f4f7ff'); lamp(11, 0.35, 0, 2.2, 9, 5); lamp(9, 0.6, 0, 3, -9, 6, '#e9eef8')

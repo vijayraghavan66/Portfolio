@@ -3,7 +3,7 @@ import { canvas } from './textures'
 
 const COLS = 8, ROWS = 10
 /** The bare silicon of the accelerator: a floorplan of repeated cores, memory blocks and a bus down the middle. */
-const floorplan = () => canvas(2048, 2048, (x, w, h, r) => {
+export const floorplan = () => canvas(2048, 2048, (x, w, h, r) => {
   x.fillStyle = '#0b0c0f'; x.fillRect(0, 0, w, h)
   const m = 74, cw = (w - m * 2) / COLS, ch = (h - m * 2) / ROWS, tint = ['#3b3f4d', '#46424f', '#2f4348', '#54433b', '#3a4152']
   // edge: rows of interface blocks

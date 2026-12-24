@@ -84,6 +84,7 @@ a { color: inherit; } ul { padding: 0; list-style: none; } img { max-width: 100%
 .cover { min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; gap: clamp(1rem, 2vw, 2rem); padding: 5rem var(--gut) 5.4rem; }
 .cover .say { font-size: clamp(3.2rem, calc(90vw / var(--n, 9)), 17vw); font-weight: 560; font-stretch: 94%; letter-spacing: -0.05em; line-height: 0.92; }
 .facts { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 1.5rem; align-items: end; } .facts .lead { grid-column: 1 / 8; } .facts .links { grid-column: 9 / -1; justify-content: flex-end; font-size: 1.2rem; }
+.enter { grid-column: 1 / 8; justify-self: start; margin-top: 1.2rem; } .enter[hidden] { display: none; }
 .tale { width: 46vw; padding: 22svh var(--gut) 14svh; display: grid; gap: 26svh; } .tale :is(h2, h3) { font-weight: 400; color: var(--soft); font-size: 1.125rem; letter-spacing: 0; }
 .tale p { margin-top: 0.8rem; font-size: clamp(1.4rem, 2vw, 2.3rem); line-height: 1.24; letter-spacing: -0.02em; }
 .onward { display: block; width: 100%; padding: 16svh var(--gut) 9rem; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; } .onward span { color: var(--soft); }

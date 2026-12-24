@@ -99,7 +99,7 @@ const open = (i: number, how: 'push' | 'replace' | '' = 'push') => {
   set('.where', `Bay ${i + 1} of ${projects.length}${p.sample ? ', sample' : ''}`); set('.onward b', next.title); box.querySelector('.points')!.replaceChildren(...p.points.map((t) => Object.assign(document.createElement('li'), { textContent: t })))
   box.querySelector('.out')!.replaceChildren(...(p.links as { label: string; url: string }[]).map((l) => Object.assign(document.createElement('a'), { href: l.url, textContent: l.label, target: '_blank', rel: 'noopener' })))
   set('.sheet .with', p.tech.join(', ')); set('#case-title', p.title); set('.lead', p.summary); set('.problem', p.problem); set('.did', p.contribution)
-  box.querySelector<HTMLAnchorElement>('#case-page')!.href = rows[i].href; box.classList.toggle('swap', box.open)
+  box.querySelector<HTMLAnchorElement>('#case-page')!.href = rows[i].href; const film = (p as { film?: string }).film, way = box.querySelector<HTMLAnchorElement>('.enter')!; way.hidden = !film; way.href = rows[i].href; way.textContent = film ?? ''; box.classList.toggle('swap', box.open)
   box.dataset.bay = String(i); reach(-1); stage3d?.show(i); root.classList.add('reading'); say(`GET /work/${p.slug} 200 OK`)
   if (how) history[how === 'push' && !box.open ? 'pushState' : 'replaceState']({ bay: i }, '', `#work/${p.slug}`)
   if (!box.open) box.showModal(); page!.scrollTop = 0; stage3d?.read(0); clear(); page!.focus({ preventScroll: true }); void box.offsetWidth; box.classList.add('in')
@@ -159,7 +159,7 @@ async function server() {
     fill(0.5, 'GET /portrait'); await pause(30)
     await stage.prepare(import.meta.env.BASE_URL, (d) => fill(0.5 + d * 0.45, d < 0.4 ? undefined : d < 0.65 ? 'GET /skills' : 'GET /work')); if (waiting()) await Promise.race([Promise.all(photos), pause(3000)])
     fit(); 
-    await reveal(() => { stage.play(); stage.start() }); if (!root.classList.contains('playing')) stage.start(); root.classList.add('live')
+    await reveal(() => { stage.play(); stage.start() }); if (!root.classList.contains('playing')) stage.start(); root.classList.add('live'); if (box?.open) page!.focus({ preventScroll: true }) // it could not take focus behind the loading screen
     if (new URLSearchParams(location.search).has('debug')) Object.assign(window, { stage })
   } catch (e) { console.warn('3D is off:', e); root.classList.add('flat'); void font.finally(reveal) }
 }

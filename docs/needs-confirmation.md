@@ -5,6 +5,7 @@ Checked on 24 December 2026 against the old live site and the public repositorie
 | Item | What the site says now | Why it needs you |
 | --- | --- | --- |
 | Thozha | Built on OpenJarvis, an open-source project from Stanford; your work described as the Android app and the link between phone and Mac | Taken from the repository's history. Correct it if your part was bigger or different. |
+| Thozha's film | The snake game request is an invented example, and the page says so. The steps shown (saved task, no duplicate job, plan, one-time approval that expires, repeated checks, timeline) come from the public repository | Check that each still matches how Thozha works. The person types on the laptop, while the app itself is on the phone. |
 | PaperTrade | "I built the trading engine and its API in Python, and the dashboard". Links to the `TradingThing` repository | I took `TradingThing` to be the paper trading app you meant. No live demo was found for either project, so the links go to GitHub. |
 | Other projects | Four entries marked "Sample" | Replace them in `content/projects.json` when you are ready. |
 | AI | "Building with AI" in the skills, "building with AI tools" on the resume | You said you like using AI. Add the tools you really use, such as an assistant or an API. |

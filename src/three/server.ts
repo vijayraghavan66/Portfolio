@@ -7,7 +7,7 @@ import { Readout } from './readout'
 import { board, brushed, canvas, powder, type as face } from './textures'
 
 /** Collects shapes by material, so each moving part is only a few draw calls. */
-class Kit {
+export class Kit {
   private bins = new Map<Material, BufferGeometry[]>()
   add(m: Material, g: BufferGeometry, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
     if (rx) g.rotateX(rx); if (ry) g.rotateY(ry); if (rz) g.rotateZ(rz); g.translate(x, y, z)

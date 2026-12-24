@@ -7,6 +7,8 @@ Home: <https://vijayraghavan66.github.io/Portfolio/>
 
 Six projects show together on the homepage. Pointing at one slides its drive out; clicking breaks it into dots that form a place of its own, and "Full page" leads to the same thing at its own address.
 
+Thozha has a page of its own instead: a film you scroll through. Someone asks a laptop for a snake game, and the request is followed through the keyboard and the motherboard into a city inside the chip, where a crew plans, waits for approval, builds, fails a check, fixes it and sends the finished game back. The game at the end can be played.
+
 Everything about projects lives in [`content/projects.json`](content/projects.json). The server has six drive bays, so list up to six projects. The homepage, one page per
 project, and the resume are all written from it. Copy an entry, change the words, and delete the samples.
 
@@ -16,6 +18,7 @@ project, and the resume are all written from it. Copy an entry, change the words
 | `sample` | Remove this line for a real project. It adds the "Sample" label and hides the page from search engines |
 | `world` | The shape its dots take: `voice`, `candles`, `lanes`, `web`, `stack` or `loop` |
 | `links` | `[{ "label": "GitHub", "url": "https://..." }]` |
+| `film` | Optional: the words on the button that leads to a page of its own, written in `src/<slug>/page.html` |
 | `image` | Optional screenshot: put it in `public/` and write its file name. Describe it in `imageAlt` |
 
 ## Work on it
@@ -37,6 +40,7 @@ npm test           # browser tests against the preview build
 | The opening portrait | `src/three/portrait.ts`, drawn from `public/portrait-tone.webp` and `portrait-edge.webp` |
 | The loading screen and the opening | `src/three/wait.ts` and `dots.ts` (the line and its words), `portrait.ts` (how they become the face and the name) |
 | The projects' own places | `src/three/world.ts` |
+| Thozha's film | `src/thozha/`: `page.html` (the words; `data-t` ties each part to a moment), `journey.ts` (camera, scroll, cuts), `room.ts`, `mainboard.ts`, `city.ts` (the three places), `kit.ts` (the crew and camera paths), `snake.ts` (the game and the laptop's screen). `public/asker.bin` and `crew.bin` are made from the ThozhaWebsite figure (MakeHuman, CC0) |
 | The server | `src/three/server.ts` (model), `board.ts` (circuit traces and data), `film.ts` (reflection, focus, glow), `die.ts` (the AI chip), `readout.ts` (the front display), `poses.ts` (one camera shot per section), `stage.ts` (scroll, light, pointer) |
 
 `pfp2.jpg` is the earlier profile photo and stays at the repository root. The photo in About is `public/portrait.webp`.
