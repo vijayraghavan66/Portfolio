@@ -1,0 +1,1 @@
+import"./wdth-eNOxEGHD.js";document.getElementById(`print`).addEventListener(`click`,()=>print());
