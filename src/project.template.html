@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{{title}} | Vijay Raghavan</title>
+    <meta name="description" content="{{summary}}" />
+    {{robots}}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body class="project">
+    <a class="skip" href="#main">Skip to content</a>
+    <header id="bar">
+      <a class="wordmark" href="%BASE_URL%">Vijay Raghavan</a>
+      <nav aria-label="Main"><a href="%BASE_URL%#skills">Skills</a><a href="%BASE_URL%#work">Work</a><a href="%BASE_URL%#about">About</a><a href="%BASE_URL%#contact">Contact</a></nav>
+    </header>
+    <canvas id="server" aria-hidden="true"></canvas>
+    <main id="main">
+      <div class="intro" data-pose="drive-{{index}}">
+        <h1 class="say">{{title}}</h1>
+        <div>{{tag}}<p class="lead">{{summary}}</p></div>
+      </div>
+      <div class="story" data-pose="away">
+        <div>
+          <h2>The problem</h2>
+          <p>{{problem}}</p>
+          <h2>My contribution</h2>
+          <p>{{contribution}}</p>
+          <ul class="points">{{points}}</ul>
+        </div>
+        <aside>
+          <h2>Built with</h2>
+          <ul class="tech">{{tech}}</ul>
+          <h2>Year</h2>
+          <p>{{year}}</p>
+          {{links}}
+        </aside>
+      </div>
+      {{image}}
+      <a class="next" href="%BASE_URL%work/{{nextSlug}}.html"><span>Next project</span><b>{{nextTitle}}</b></a>
+    </main>
+  </body>
+</html>

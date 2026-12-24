@@ -1,0 +1,74 @@
+[
+  {
+    "slug": "sample-api",
+    "sample": true,
+    "title": "Sample API Project",
+    "summary": "One sentence on what it does and who it is for.",
+    "year": "2026",
+    "tech": ["Java", "REST APIs", "SQL"],
+    "problem": "Say what was slow, broken or missing before this project. Two or three plain sentences are enough.",
+    "contribution": "Say what you built yourself, and what others did if it was a team project.",
+    "points": ["The first decision worth explaining", "The hardest part, and how you solved it", "What you would do differently next time"],
+    "links": []
+  },
+  {
+    "slug": "sample-tool",
+    "sample": true,
+    "title": "Sample Developer Tool",
+    "summary": "One sentence on what it does and who it is for.",
+    "year": "2026",
+    "tech": ["Java", "SQLite", "JUnit 5"],
+    "problem": "Say what was slow, broken or missing before this project. Two or three plain sentences are enough.",
+    "contribution": "Say what you built yourself, and what others did if it was a team project.",
+    "points": ["The first decision worth explaining", "The hardest part, and how you solved it", "What you would do differently next time"],
+    "links": []
+  },
+  {
+    "slug": "sample-web",
+    "sample": true,
+    "title": "Sample Web App",
+    "summary": "One sentence on what it does and who it is for.",
+    "year": "2026",
+    "tech": ["JavaScript", "Three.js", "CSS"],
+    "problem": "Say what was slow, broken or missing before this project. Two or three plain sentences are enough.",
+    "contribution": "Say what you built yourself, and what others did if it was a team project.",
+    "points": ["The first decision worth explaining", "The hardest part, and how you solved it", "What you would do differently next time"],
+    "links": []
+  },
+  {
+    "slug": "sample-database",
+    "sample": true,
+    "title": "Sample Database Project",
+    "summary": "One sentence on what it does and who it is for.",
+    "year": "2026",
+    "tech": ["Java", "SQL", "H2"],
+    "problem": "Say what was slow, broken or missing before this project. Two or three plain sentences are enough.",
+    "contribution": "Say what you built yourself, and what others did if it was a team project.",
+    "points": ["The first decision worth explaining", "The hardest part, and how you solved it", "What you would do differently next time"],
+    "links": []
+  },
+  {
+    "slug": "sample-ai",
+    "sample": true,
+    "title": "Sample AI Project",
+    "summary": "One sentence on what it does and who it is for.",
+    "year": "2026",
+    "tech": ["Java", "AI", "REST APIs"],
+    "problem": "Say what was slow, broken or missing before this project. Two or three plain sentences are enough.",
+    "contribution": "Say what you built yourself, and what others did if it was a team project.",
+    "points": ["The first decision worth explaining", "The hardest part, and how you solved it", "What you would do differently next time"],
+    "links": []
+  },
+  {
+    "slug": "sample-automation",
+    "sample": true,
+    "title": "Sample Automation",
+    "summary": "One sentence on what it does and who it is for.",
+    "year": "2026",
+    "tech": ["Git", "GitHub Actions", "Maven"],
+    "problem": "Say what was slow, broken or missing before this project. Two or three plain sentences are enough.",
+    "contribution": "Say what you built yourself, and what others did if it was a team project.",
+    "points": ["The first decision worth explaining", "The hardest part, and how you solved it", "What you would do differently next time"],
+    "links": []
+  }
+]

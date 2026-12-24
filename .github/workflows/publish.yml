@@ -1,0 +1,35 @@
+# Manual only. Builds main and replaces the contents of gh-pages, which GitHub Pages already serves.
+# Run it from the Actions tab: Publish > Run workflow.
+name: Publish
+on: workflow_dispatch
+permissions:
+  contents: write
+  pages: write
+concurrency: { group: publish, cancel-in-progress: false }
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - name: Commit the build to gh-pages
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git worktree add ../site origin/gh-pages -B gh-pages
+          cd ../site
+          git rm -rqf .
+          cp -a "$GITHUB_WORKSPACE/dist/." .
+          git add -A
+          git diff --cached --quiet && echo "Nothing changed" && exit 0
+          git commit -m "Publish ${GITHUB_SHA::7}"
+          git push origin gh-pages
+      - name: Ask Pages to rebuild
+        # Pushes made with the workflow token do not always start a branch build on their own.
+        run: gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds"
+        env: { GH_TOKEN: '${{ github.token }}' }

@@ -1,74 +1,44 @@
-# Welcome to your Lovable project
+# Vijay Raghavan: portfolio
 
-## Project info
+A dark portfolio site for a backend developer. It opens on a portrait made of fine dots, which pours into a 3D server as you scroll; the server is then taken apart to show the skills. Built with Vite, TypeScript and Three.js.
+Home: <https://vijayraghavan66.github.io/Portfolio/>
 
-**URL**: https://lovable.dev/projects/4c5363db-9e36-4a46-8e3e-812ab849e8b3
+## Add your projects
 
-## How can I edit this code?
+Six projects show together on the homepage. Pointing at one slides its drive out; clicking opens it in place, and "Full page" leads to its own page.
 
-There are several ways of editing your application.
+Everything about projects lives in [`content/projects.json`](content/projects.json). The server has six drive bays, so list up to six projects. The homepage, one page per
+project, and the resume are all written from it. Copy an entry, change the words, and delete the samples.
 
-**Use Lovable**
+| Field | What to write |
+| --- | --- |
+| `slug` | The page address: `work/<slug>.html` |
+| `sample` | Remove this line for a real project. It adds the "Sample" label and hides the page from search engines |
+| `links` | `[{ "label": "GitHub", "url": "https://..." }]` |
+| `image` | Optional screenshot: put it in `public/` and write its file name. Describe it in `imageAlt` |
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/4c5363db-9e36-4a46-8e3e-812ab849e8b3) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+## Work on it
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+npm ci
+npm run dev        # http://localhost:5173/Portfolio/
+npm run build      # type-check and build to dist/
+npm run preview    # serve dist/ at http://localhost:4174/Portfolio/
+npm test           # browser tests against the preview build
 ```
 
-**Edit a file directly in GitHub**
+| To change | Edit |
+| --- | --- |
+| Words on the homepage | `index.html` |
+| Skills | `index.html` (the server labels and the list in About) and `resume.html` |
+| Colours, type, layout | `src/styles.css` |
+| The opening portrait | `src/three/portrait.ts`, drawn from `public/portrait-tone.webp` and `portrait-edge.webp` |
+| The server | `src/three/server.ts` (model), `board.ts` (circuit traces and data), `film.ts` (reflection, focus, glow), `die.ts` (the AI chip), `readout.ts` (the front display), `poses.ts` (one camera shot per section), `stage.ts` (scroll, light, pointer) |
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+`pfp2.jpg` is the earlier profile photo and stays at the repository root. The photo in About is `public/portrait.webp`.
 
-**Use GitHub Codespaces**
+## Publish
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with .
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/4c5363db-9e36-4a46-8e3e-812ab849e8b3) and click on Share -> Publish.
-
-## I want to use a custom domain - is that possible?
-
-We don't support custom domains (yet). If you want to deploy your project under your own domain then we recommend using Netlify. Visit our docs for more details: [Custom domains](https://docs.lovable.dev/tips-tricks/custom-domain/)
-# Portfolio
-# Portfolio
-# Portfolio
-# Portfolio
-# Portfolio
+GitHub Pages serves the `gh-pages` branch. On a free account the repository must be public, with Pages switched on in
+Settings > Pages (branch `gh-pages`, root folder). After `main` has the change you want, open the Actions tab, choose
+**Publish**, and select **Run workflow**. Nothing is published on push; pushes to `main` only check that the site builds.
