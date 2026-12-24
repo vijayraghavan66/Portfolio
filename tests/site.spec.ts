@@ -51,7 +51,7 @@ test('words stay readable: nothing bright behind any line of text', async ({ pag
 
 test('the name spans the page and keeps its width while letters stretch', async ({ page, isMobile }) => {
   test.skip(isMobile, 'two lines on a phone'); await live(page); await page.waitForTimeout(2500)
-  const right = () => page.evaluate(() => innerWidth - document.querySelector('.name .word:last-child')!.getBoundingClientRect().right)
+  const right = () => page.evaluate(() => innerWidth - document.querySelector('h1.name .word:last-child')!.getBoundingClientRect().right)
   for (const x of [200, 700, 1300]) { await page.mouse.move(x, 800, { steps: 4 }); await page.waitForTimeout(900); const r = await right(); expect(r).toBeGreaterThan(20); expect(r).toBeLessThan(50) }
 })
 
@@ -111,6 +111,20 @@ test('the portrait gathers, parts around the pointer, and pours into the server'
   const a = await dots(); expect(a.n).toBeGreaterThan(40_000); expect(a.form).toBe(1); expect(a.seen).toBe(true)
   if (!isMobile) { await page.mouse.move(720, 400, { steps: 4 }); await expect.poll(async () => (await dots()).force).toBeGreaterThan(0.6) }
   await centre(page, '#land'); await expect.poll(async () => (await dots()).seen).toBe(false); expect(bad).toEqual([])
+})
+
+test('the loading screen fills the name, hands over to the page in place, and leaves nothing to load', async ({ page }) => {
+  const bad = watch(page); await page.goto('?debug'); const html = page.locator('html'); await expect(html).toHaveClass(/loading/); await expect(page.locator('#load')).toBeVisible()
+  const at = (q: string) => page.evaluate((s) => { const r = document.querySelector(s)!.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round) }, q)
+  await page.locator('#load.set').waitFor(); expect(await at('#load .dim')).toEqual(await at('.hero span.fit'))
+  await page.locator('html.live').waitFor(); await expect(html).not.toHaveClass(/loading|opening/); await expect(page.locator('#load')).toBeHidden()
+  const late: string[] = []; page.on('request', (r) => late.push(r.url())); const made = () => page.evaluate(() => { const i = (window as any).stage.renderer.info; return [i.programs.length, i.memory.geometries, i.memory.textures] }), a = await made()
+  for (const q of ['#land', ...[1, 2, 3, 4, 5].map((i) => `#skills .stop:nth-child(${i})`), '#work', '#about', '#contact']) { await centre(page, q); await page.waitForTimeout(500) }
+  expect(await made()).toEqual(a); expect(late).toEqual([]); expect(bad).toEqual([])
+})
+
+test('the loading screen lets go even if the 3D never arrives', async ({ page }) => {
+  await page.route('**/stage-*.js', (r) => r.abort()); await page.goto(''); await page.locator('html.flat').waitFor(); await expect(page.locator('#load')).toBeHidden(); await page.locator('.bay').first().click(); await expect(page.locator('#case')).toBeVisible()
 })
 
 test('every skill is named on the page and on the resume', async ({ page }) => {

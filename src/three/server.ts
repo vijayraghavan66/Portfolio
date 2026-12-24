@@ -35,7 +35,7 @@ export type Lamp = { core: MeshBasicMaterial; halo: Sprite; hue: Color; on: numb
 
 export function makeServer(env: Texture, titles: string[]) {
   const grain = brushed(), coat = powder(), readout = new Readout()
-  const std = (o: ConstructorParameters<typeof MeshPhysicalMaterial>[0]) => new MeshPhysicalMaterial({ envMap: env, ...o })
+  const std = (o: ConstructorParameters<typeof MeshPhysicalMaterial>[0]) => (o?.clearcoat ? new MeshPhysicalMaterial({ envMap: env, ...o }) : new MeshStandardMaterial({ envMap: env, ...o }))
   const M = {
     shell: std({ color: '#222427', metalness: 0.92, roughness: 0.46, roughnessMap: coat, bumpMap: coat, bumpScale: 0.25 }),
     steel: std({ color: '#9fa3a8', metalness: 1, roughness: 0.55, roughnessMap: grain }),

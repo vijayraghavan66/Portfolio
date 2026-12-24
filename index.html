@@ -16,6 +16,10 @@
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+    <link rel="preload" as="font" type="font/woff2" href="/node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2" crossorigin />
+    <link rel="preload" as="image" href="/portrait-tone.webp" /><link rel="preload" as="image" href="/portrait-edge.webp" />
+    <!-- The loading screen only exists while a script is there to take it away, and it never stays longer than this. -->
+    <script>document.documentElement.classList.add('loading'); setTimeout(function () { document.documentElement.classList.remove('loading') }, 15000)</script>
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
@@ -25,6 +29,10 @@
       <p class="status js" aria-hidden="true">GET / 200 OK</p>
       <nav aria-label="Main"><a href="#skills">Skills</a><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
     </header>
+    <div id="load" aria-hidden="true">
+      <p class="step">GET /</p>
+      <p class="name"><span class="fit name">Vijay Raghavan</span></p>
+    </div>
     <canvas id="server" aria-hidden="true"></canvas>
 
     <main id="main">
@@ -67,7 +75,7 @@
 
       <section id="about" data-pose="away" data-line="GET /about 200 OK" aria-labelledby="h-about">
         <h2 id="h-about" class="say">I like the part of the app nobody sees.</h2>
-        <img class="portrait" src="/portrait.webp" width="1125" height="1406" alt="Vijay Raghavan sitting against a stone pillar with a laptop on his lap" loading="lazy" />
+        <img class="portrait" src="/portrait.webp" width="1125" height="1406" alt="Vijay Raghavan sitting against a stone pillar with a laptop on his lap" decoding="async" />
         <div class="bio">
           <p class="lead">I'm early in my career. I started with Java servlets and REST APIs, then worked outward to the databases and front ends on either side of them.</p>
           <p class="lead">I like tools that make a system easier to see: what it was asked, what it called, and what came back.</p>

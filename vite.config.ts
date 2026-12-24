@@ -35,6 +35,10 @@ export default defineConfig({
     name: 'projects',
     configureServer(server) { const f = [at('content/projects.json'), at('src/project.template.html')]; server.watcher.add(f); server.watcher.on('change', (c) => { if (f.includes(c)) void server.restart() }) },
     transformIndexHtml: { order: 'pre', handler: (html) => html.replace('<!-- projects -->', cards.replaceAll('%BASE_URL%', '/Portfolio/')).replace('<!-- resume-projects -->', resume) },
+  }, {
+    // The 3D code is asked for with the page itself, not only once the first script has run.
+    name: 'preload-3d',
+    transformIndexHtml: { order: 'post', handler: (html, { bundle, filename }) => { const f = Object.values(bundle ?? {}).find((c) => c.type === 'chunk' && c.name === 'stage'); return f && !filename.endsWith('resume.html') ? html.replace('</title>', `</title>\n    <link rel="modulepreload" crossorigin href="/Portfolio/${f.fileName}" />`) : html } },
   }],
   build: {
     target: 'es2022',

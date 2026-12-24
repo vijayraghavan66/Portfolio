@@ -13,7 +13,7 @@ type Stop = { from: number; to: number; pose: Pose }
 export class Stage {
   renderer: WebGLRenderer; scene = new Scene(); camera = new PerspectiveCamera(18, 1, 0.2, 80); server: Server
   power = 0; on = false; cur!: Pose; ratio: number; ready = 0; hover = -1; shown = -1
-  private best = 2; private fast = 0; private tries = 0; private cast = ''; onframe?: (s: Stage) => void
+  private best = 2; private cast = ''; private box = ''; onframe?: (s: Stage) => void
   private stops: Stop[] = []; private last = 0; private slow = 0; private dirty = true
   private floor = new Floor(-H / 2 - 0.004); private lens: Lens; private at = new Vector3(); private beat = 0; private key: SpotLight; private rim: DirectionalLight; private fill = new AmbientLight('#eef2f7', 0.1); private shiny: MeshStandardMaterial[] = []
   portrait: Portrait | null = null; private hand = { x: 0, y: 0, on: false }
@@ -35,14 +35,35 @@ export class Stage {
     new ResizeObserver(() => this.measure()).observe(document.body); addEventListener('resize', () => this.measure())
     this.listen()
   }
-  async start(base: string) {
+  /** Everything slow happens here, before the page opens: the dots, the shaders, and one real frame of every shot, so nothing is met for the first time in the middle of a scroll. */
+  async prepare(base: string, step: (done: number) => void) {
+    const breathe = () => new Promise((r) => setTimeout(r)), r = this.renderer
     if (document.querySelector('[data-pose=hero]')) {
       const s = this.server; this.portrait = await Portrait.load(base, this.ratio, innerWidth < 760, s.root, [s.shell, s.lid, s.button, ...s.drives.map((d) => d.o)], new Vector3(W / 2, H / 2, D / 2))
       s.root.add(this.portrait.group); this.camera.layers.enable(1)
     }
-    await this.renderer.compileAsync(this.scene, this.camera)
-    if (this.still) { this.setPower(true); this.power = 1; const go = () => { this.cur = this.goal(); this.draw(0) }; addEventListener('scroll', go, { passive: true }); go(); return }
-    this.renderer.setAnimationLoop((t) => this.frame(t)); setTimeout(() => this.setPower(true), 1100)
+    step(0.4); await breathe()
+    r.setRenderTarget(this.lens.target); const built = r.compileAsync(this.scene, this.camera); r.setRenderTarget(null); await built; step(0.65)
+    const phone = innerWidth < 760, now = this.cur, shots = [...new Set(this.stops.map((s) => s.pose))], all: Pose[] = []
+    shots.forEach((s, i) => { all.push(s); if (shots[i + 1]) all.push(mix(s, shots[i + 1], 0.5)) }); if (document.querySelector('#case')) all.push(pose('open-0', phone), pose('open-4', phone))
+    this.power = 1; let worst = 0
+    for (const [i, s] of all.entries()) { this.cur = s; this.draw(0.016, i); this.finish(); step(0.65 + (0.3 * (i + 1)) / all.length); await breathe() }
+    // Then see how fast this device really is, and settle on a size it can hold everywhere. Changing it later would itself be a stutter.
+    if (!this.still) {
+      const hz = (this.tick = await refresh()), budget = hz < 10 ? 6.8 : 9
+      const cost = (s: Pose) => { this.cur = s; this.draw(0.016, 1); this.finish(); const a = performance.now(); for (let i = 0; i < 2; i++) this.draw(0.016, 1 + i * 0.016); this.finish(); return (performance.now() - a) / 2 }
+      const heavy = shots.filter((s) => s.alive && s.sy < 1).map((s) => [cost(s), s] as const).sort((a, b) => b[0] - a[0]).slice(0, 3); await breathe()
+      worst = Math.max(...heavy.map(([, s]) => Math.min(cost(s), cost(s)))); const least = this.best * (hz < 10 ? 0.75 : 0.6)
+      if (worst > budget) { this.ratio = Math.max(least, this.best * Math.sqrt(budget / worst)); this.measure(); this.cur = heavy[0][1]; this.draw(0.016, 1); this.finish() }
+    }
+    this.power = 0; this.cur = now; this.portrait?.reset(); this.draw(0, 0); this.finish(); this.worst = worst; step(1)
+  }
+  worst = 0; private tick = 16.7
+  /** Waits until the graphics card has really drawn what it was given. */
+  private finish() { const gl = this.renderer.getContext(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)) }
+  start() {
+    this.measure(); if (this.still) { this.setPower(true); this.power = 1; const go = () => { this.cur = this.goal(); this.draw(0) }; addEventListener('scroll', go, { passive: true }); go(); return }
+    this.renderer.setAnimationLoop((t) => this.frame(t)); setTimeout(() => this.setPower(true), 700)
   }
   /** Where one of the exploded parts is on screen, in pixels. */
   where(key: string) { const v = this.server.root.localToWorld(this.server.pin(key)).project(this.camera); return { x: ((v.x + 1) / 2) * this.canvas.clientWidth, y: ((1 - v.y) / 2) * this.canvas.clientHeight } }
@@ -60,6 +81,8 @@ export class Stage {
       const r = e.getBoundingClientRect(), top = r.top + scrollY, mid = top + r.height / 2 - h / 2, half = Math.max(0, (r.height - h) / 2)
       return { from: clamp(mid - half, 0, max), to: clamp(mid + half, 0, max), pose: pose(e.dataset.pose!, phone) }
     })
+    // Resizing throws every picture away, so only do it when the size has really changed.
+    const box = [this.ratio, this.canvas.clientWidth, this.canvas.clientHeight].join(); if (box === this.box) return; this.box = box
     this.renderer.setPixelRatio(this.ratio); this.renderer.setSize(this.canvas.clientWidth, this.canvas.clientHeight, false)
     const px = Math.round(this.canvas.clientWidth * this.ratio), py = Math.round(this.canvas.clientHeight * this.ratio); this.lens.size(px, py); this.floor.size(px, py); this.camera.aspect = this.canvas.clientWidth / this.canvas.clientHeight; this.dirty = true
     if (this.still && this.cur) { this.cur = this.goal(); this.draw(0) }
@@ -129,10 +152,9 @@ export class Stage {
     this.press = Math.max(0, this.press - dt * 3)
     if (this.cur.sy > 1.15 && g.sy > 1.15 && !this.dirty) { this.canvas.style.visibility = 'hidden'; return }
     this.canvas.style.visibility = ''; this.draw(dt, now / 1000)
-    // A slow device gets a smaller picture. It comes back when frames are quick again, so one stutter never leaves the model soft.
-    this.slow = ms > 24 && ms < 200 ? this.slow + 1 : Math.max(0, this.slow - 2); this.fast = ms < 19 ? this.fast + 1 : 0
-    if (this.slow > 50 && this.ratio > this.best * 0.6) { this.slow = this.fast = 0; this.ratio = Math.max(this.best * 0.6, this.ratio * 0.85); this.measure() }
-    else if (this.fast > 240 && this.ratio < this.best && this.tries < 4) { this.fast = 0; this.tries++; this.ratio = Math.min(this.best, this.ratio / 0.85); this.measure() }
+    // The size was settled while loading. If the device slows down later, a warm phone say, one small step down costs a single frame and stops the rest from dragging.
+    this.slow = ms > this.tick * 1.5 && ms < 200 ? this.slow + 1 : Math.max(0, this.slow - 0.25)
+    if (this.slow > 24 && this.ratio > this.best * 0.5) { this.slow = 0; this.ratio = Math.max(this.best * 0.5, this.ratio * 0.85); this.measure() }
   }
   private draw(dt: number, t = 0) {
     const c = this.cur, s = this.server, w = this.canvas.clientWidth, h = this.canvas.clientHeight, cam = this.camera, rad = Math.PI / 180
@@ -147,7 +169,8 @@ export class Stage {
     const lift = smooth(0, 0.75, c.open); s.lid.position.set(0, H / 2 - 0.012 + lift * 6.2 + smooth(0, 1, c.cap) * 2.5, -lift * 4.2); s.lid.rotation.x = -lift * 0.5; s.lid.traverse((o) => { o.castShadow = c.open < 0.25 && c.cap < 0.3 })
     for (const p of s.parts) { const sink = p.key.startsWith('sink'), ram = p.key.startsWith('ram'); p.o.position.y = p.o.userData.y + p.up * smooth(0.1, 1, Math.max(c.up, sink ? Math.min(1, c.sink) : 0, ram ? c.mem : 0)) + (sink ? Math.max(0, c.sink - 1) * 7 : 0) }
     s.cable.position.z = -5.4 / 2 - 0.06 - (1 - smooth(0.55, 0.97, c.cable)) * 1.5; const plugged = c.cable > 0.93
-    s.cable.visible = c.cable > 0.02
+    const dark = smooth(0.62, 1, c.alive) === 0; for (const o of s.root.children) if (o !== this.portrait?.group) o.visible = !dark // unlit, it is only black on black
+    s.cable.visible = c.cable > 0.02 && !dark
     s.button.position.z = 2.7 - 0.02 * Math.sin(Math.min(1, this.press) * Math.PI)
     // light
     const live = smooth(0.62, 1, c.alive), p = this.power * live, lit = (0.16 + 0.84 * this.power) * live
@@ -163,9 +186,12 @@ export class Stage {
     // Shadows are only redrawn when something that casts one has moved.
     const cast = [c.open, c.cap, c.up, c.sink, c.mem, c.cable, this.turn, ...s.drives.map((v) => v.o.userData.p)].map((v) => v.toFixed(3)).join(); this.renderer.shadowMap.needsUpdate = cast !== this.cast; this.cast = cast
     this.floor.mesh.visible = c.d > 4 && live > 0; if (this.floor.mesh.visible) this.floor.render(this.renderer, this.scene, cam, this.at)
-    this.lens.render(this.renderer, this.scene, cam, { focus: cam.position.distanceTo(this.at) * (c.d < 4 ? 1 : 0.86), wide: c.wide, veil: c.veil, low: c.low, time: t }); this.onframe?.(this)
+    this.lens.render(this.renderer, this.scene, cam, { focus: cam.position.distanceTo(this.at) * (c.d < 4 ? 1 : 0.86), wide: c.wide, veil: c.veil, low: c.low, time: t, lit: !dark }); this.onframe?.(this)
   }
 }
+
+/** Milliseconds between two frames of this screen. A hidden tab has none, so it gives up and says 16. */
+const refresh = () => new Promise<number>((done) => { const t: number[] = []; setTimeout(() => done(16), 400); const k = (n: number) => { t.push(n); if (t.length < 12) requestAnimationFrame(k); else done(t.slice(1).map((v, i) => v - t[i]).sort((a, b) => a - b)[5]) }; requestAnimationFrame(k) })
 
 /** What the metal reflects: a dark room with one long overhead softbox and two strips. */
 function studio(renderer: WebGLRenderer): Texture {

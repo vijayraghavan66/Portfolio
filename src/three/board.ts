@@ -44,7 +44,7 @@ export function makeTraces(env: Texture) {
   const spill = new Mesh(ribbons(0.045, (l) => l), new ShaderMaterial({ ...add, fragmentShader: `${head}${flow('0.16')} gl_FragColor = vec4(ember * c.r * exp(-vRun.y * vRun.y * 4.5) * gain, 1.0); }` })); spill.position.y = 0.0195
   g.add(metal, core, spill)
   // A few real lights ride along, so chips and metal catch the traffic.
-  const riders = [0, 1, 6, 7].map((r, i) => { const l = new PointLight('#ff7a35', 0, 1.3, 1.6); g.add(l); return { l, at: routes[r].at.map((p) => new Vector3(p[0], 0.085, p[1])), v: 0.55 + i * 0.07, o: i * 0.27 } })
+  const riders = [0, 1].map((r, i) => { const l = new PointLight('#ff7a35', 0, 1.3, 1.6); g.add(l); return { l, at: routes[r].at.map((p) => new Vector3(p[0], 0.085, p[1])), v: 0.55 + i * 0.07, o: i * 0.27 } })
   const update = (t: number, gain: number) => {
     uniforms.time.value = t; uniforms.gain.value = gain
     for (const r of riders) {

@@ -10,7 +10,7 @@ const fits = [...document.querySelectorAll<HTMLElement>('.fit')], wide = matchMe
 const fit = () => {
   for (const e of fits) {
     e.style.fontSize = ''; if (!wide.matches && e.classList.contains('name')) continue
-    const p = e.closest<HTMLElement>('section, footer')!, c = getComputedStyle(p), room = p.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight), r = document.createRange(); r.selectNodeContents(e)
+    const p = e.closest<HTMLElement>('section, footer, #load')!, c = getComputedStyle(p), room = p.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight), r = document.createRange(); r.selectNodeContents(e)
     for (let i = 0; i < 3; i++) e.style.fontSize = `${(parseFloat(getComputedStyle(e).fontSize) * room * 0.998) / r.getBoundingClientRect().width}px`
   }
 }
@@ -34,7 +34,21 @@ if (name) {
     addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || scrollY > innerHeight) return; const r = name.getBoundingClientRect(); x = e.clientX; goal = e.clientY > r.top - 60 ? 1 : 0; if (!busy) { busy = true; requestAnimationFrame(step) } }, { passive: true })
   }
 }
-void document.fonts.load('560 100px "Archivo Variable"').then(fit); addEventListener('resize', fit); fit()
+// The loading screen: the same name in the same place, once dark and once lit. A window slides over the lit one while the name inside it slides back, so the light runs through the letters.
+const load = document.querySelector<HTMLElement>('#load'), waiting = () => root.classList.contains('loading')
+let fill = (_done: number, _step?: string) => {}
+if (load && name) {
+  const spot = load.querySelector<HTMLElement>('p.name')!, copy = () => name.querySelector('span.fit')!.cloneNode(true) as HTMLElement, make = (c: string) => Object.assign(document.createElement('span'), { className: c })
+  const dim = copy(), lit = copy(), pane = make('fill'), run = make('run'); dim.classList.add('dim'); run.append(lit); pane.append(run); fits.splice(fits.indexOf(spot.querySelector<HTMLElement>('.fit')!), 1, dim, lit); spot.replaceChildren(dim, pane)
+  fill = (done, step) => { pane.style.transform = `translateX(${(done - 1) * 100}%)`; run.style.transform = `translateX(${(1 - done) * 100}%)`; if (step) load.querySelector('.step')!.textContent = step }
+}
+const pause = (ms: number) => new Promise((r) => setTimeout(r, ms))
+/** Lets the light reach the last letter, then opens the page around the name. */
+async function reveal() {
+  if (!waiting()) return; fill(1, 'GET / 200 OK'); if (!still) await pause(700)
+  root.classList.replace('loading', 'opening'); setTimeout(() => root.classList.remove('opening'), 800)
+}
+const font = document.fonts.load('560 100px "Archivo Variable"').then(() => { fit(); load?.classList.add('set'); fill(0.08) }); addEventListener('resize', fit); fit()
 
 const seen = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target) } }, { rootMargin: '0px 0px -10% 0px' })
 document.querySelectorAll('.portrait').forEach((e) => seen.observe(e))
@@ -115,15 +129,18 @@ async function server() {
   const canvas = document.querySelector<HTMLCanvasElement>('#server'), power = document.getElementById('power')
   if (!canvas) return
   try {
-    const [{ Stage }] = await Promise.all([import('./three/stage'), document.fonts.load('700 40px "Archivo Variable"')])
+    const code = import('./three/stage'), photos = [...document.querySelectorAll<HTMLImageElement>('.portrait')].map((i) => i.decode().catch(() => {}))
+    const [{ Stage }] = await Promise.all([code, font, document.fonts.load('700 40px "Archivo Variable"')]); fill(0.3, 'GET /server'); await pause(30)
     const stage = new Stage(canvas, projects.map((p) => p.title), still)
     addEventListener('power', (e) => { on = (e as CustomEvent<boolean>).detail; say(on ? line : '503 Service Unavailable'); if (power) power.textContent = on ? 'Shut the server down' : 'Bring it back' })
     addEventListener('bay', (e) => open((e as CustomEvent<number>).detail)); addEventListener('reach', (e) => reach((e as CustomEvent<number>).detail))
     stage3d = stage; if (box?.open) stage.show(Number(box.dataset.bay))
     power?.addEventListener('click', () => stage.setPower(!stage.on))
     copy?.addEventListener('click', () => stage.request()); map(stage)
-    await stage.start(import.meta.env.BASE_URL); root.classList.add('live'); fit()
+    fill(0.5, 'GET /portrait'); await pause(30)
+    await stage.prepare(import.meta.env.BASE_URL, (d) => fill(0.5 + d * 0.45, d < 0.4 ? undefined : d < 0.65 ? 'GET /skills' : 'GET /work')); if (waiting()) await Promise.race([Promise.all(photos), pause(3000)])
+    await reveal(); stage.start(); root.classList.add('live'); fit()
     if (new URLSearchParams(location.search).has('debug')) Object.assign(window, { stage })
-  } catch (e) { console.warn('3D is off:', e); root.classList.add('flat') }
+  } catch (e) { console.warn('3D is off:', e); root.classList.add('flat'); void font.finally(reveal) }
 }
 void server()

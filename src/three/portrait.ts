@@ -131,6 +131,8 @@ export class Portrait {
     for (const o of [cloud, lines, nodes]) { o.frustumCulled = false; o.layers.set(1); me.group.add(o) } // layer 1 keeps the dots out of the floor's mirror
     return me
   }
+  /** Scatter the dots again, so they gather when the page opens. */
+  reset() { this.t0 = -1; this.u.form.value = 0 }
   /** Is this point of the screen on the portrait? */
   over(x: number, y: number) { const p = this.u.place.value as Vector4; return this.pick((x - p.x) / p.z + CX, (y - p.y) / p.z + CY) > 0.5 }
   /** Sends a wave out from a point on screen. */
