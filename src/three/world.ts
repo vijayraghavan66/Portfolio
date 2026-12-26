@@ -1,7 +1,7 @@
 import { BufferAttribute, BufferGeometry, Color, Matrix4, Points, ShaderMaterial, Vector2, Vector4 } from 'three'
 
 /** Shapes a project's world can take. Set `world` in content/projects.json. */
-export const KINDS = ['voice', 'candles', 'lanes', 'web', 'stack', 'loop', 'harbour'] as const
+export const KINDS = ['voice', 'candles', 'lanes', 'web', 'stack', 'loop', 'harbour', 'theatre'] as const
 const ease = (t: number) => t * t * t * (t * (6 * t - 15) + 10), clamp = (v: number) => Math.min(1, Math.max(0, v))
 
 /** Every project opens into a place of its own, made of the dots its drive breaks into. One cloud plays all of them, so moving to the next project reshapes the same dots. */
@@ -122,16 +122,35 @@ const vertexShader = `
     float k = fract(r.y + time * (0.22 + 0.24 * r.w)), x = r.x, tall = r.z > 0.98 ? 1.25 : (0.30 + 0.34 * fract(sin(floor(x * 17.0) * 91.7) * 43.7)) * (0.55 + 0.45 * sin(3.1416 * x)); shade = pow(1.0 - k, 1.3) * 0.95; grain = r.z > 0.98 ? 0.9 : 1.25 - 0.5 * k;
     return vec4(0.36 + x * 1.04 + sin(time * 2.1 + k * 6.0 + x * 20.0) * 0.035 * k + k * k * 0.16, sea + 0.24 + k * tall, -0.28 + (r.w - 0.5) * 0.22, 1.0 - 0.35 * k);
   }
-  vec4 shape(float k, vec4 r) { if (k < 0.5) return voice(r); if (k < 1.5) return candles(r); if (k < 2.5) return lanes(r); if (k < 3.5) return web(r); if (k < 4.5) return stack(r); if (k < 5.5) return loop(r); return harbour(r); }
+  vec4 theatre(vec4 r) {
+    float i = floor(r.x * 96.0), row = floor(i / 12.0), n = mod(i, 12.0); vec3 hot = vec3(0.0785 + 0.05, -0.60 + 5.0 * 0.042, -0.42 + 5.0 * 0.175);
+    if (r.z < 0.21) { /* the screen, with the poster on it */
+      vec2 g = vec2(r.x * 2.0 - 1.0, r.y); float x = g.x * 0.94, y = 0.04 + g.y * 0.70, k = length(vec2(x - 0.56, y - 0.46)); bool art = x > 0.28; float city = 0.17 + 0.07 * fract(sin(floor(x * 17.0) * 41.3) * 43.7); shade = art ? (k < 0.17 || y < city ? 0.03 : 0.95) : 0.16; if (art && abs(k - 0.205) < 0.006) shade = 1.2;
+      if (!art) { vec2 t = vec2((x + 0.80) / 0.92, (y - 0.20) / 0.40); if (t.x > 0.0 && t.x < 1.0 && t.y > 0.0 && t.y < 1.0) { float line = fract(t.y * 2.0), c = fract(t.x * 8.0); if (line > 0.18 && line < 0.88 && c > 0.16 && t.x < (t.y > 0.5 ? 1.0 : 0.95)) shade = 0.9; } }
+      grain = 0.85; return vec4(x, y, -0.95 - 0.05 * cos(x * 1.5), art ? 0.85 : -0.15); }
+    if (r.z < 0.35) { /* velvet */
+      float e = fract(r.w * 57.0) < 0.5 ? -1.0 : 1.0, sway = sin(time * 0.6) * 0.006; if (r.w < 0.24) { float x = r.x * 2.0 - 1.0, f = sin(x * 52.0); shade = 0.35 + 0.45 * f; return vec4(x * 1.42, 0.76 + r.y * 0.13 + 0.012 * f, -0.86 + f * 0.02, 0.8); }
+      float f = sin(r.x * 44.0); shade = max(0.06, 0.42 + 0.48 * f); grain = 0.9; return vec4(e * (0.98 + r.x * 0.44 + sway), -0.10 + r.y * 0.88, -0.88 + f * 0.025, 0.8); }
+    if (r.z < 0.85) { /* ninety-six seats, and one of them taken */
+      vec3 at = vec3((n - 5.5) * 0.157 + (n < 6.0 ? -0.05 : 0.05), -0.60 + row * 0.042, -0.42 + row * 0.175); bool won = i == 66.0; vec2 q = vec2(r.y * 2.0 - 1.0, fract(r.w * 13.0)); float part = r.w; vec3 o;
+      if (part < 0.66) { float round1 = 1.0 - 0.22 * smoothstep(0.7, 1.0, q.y); o = vec3(q.x * 0.058 * round1, 0.05 + q.y * 0.135, 0.02 + q.y * 0.014); shade = 0.10 + 0.50 * smoothstep(0.70, 1.0, max(abs(q.x), q.y)); } else if (part < 0.9) { o = vec3(q.x * 0.058, 0.055, -0.095 + q.y * 0.11); shade = 0.2; } else { o = vec3((q.x < 0.0 ? -1.0 : 1.0) * 0.069, 0.085, -0.09 + q.y * 0.11); shade = 0.4; }
+      grain = won ? 1.05 : 0.8; if (won) shade = 1.25; return vec4(at + o, won ? 1.0 : -0.35); }
+    if (r.z < 0.90) { /* the projector's beam */
+      float k = pow(r.x, 0.8); vec3 from = vec3(0.0, 0.92, 1.05), to = vec3((r.y * 2.0 - 1.0) * 0.94, 0.04 + r.w * 0.70, -0.95); shade = 0.05 + 0.14 * k; grain = 0.8; return vec4(mix(from, to, k), -0.1); }
+    if (r.z < 0.92) { float e = r.w < 0.5 ? -1.0 : 1.0; shade = 0.55; grain = 0.8; float k = floor(r.x * 8.0); return vec4(e * (0.012 + r.y * 0.035), -0.60 + k * 0.042, -0.50 + k * 0.175, 0.6); }
+    /* everyone else, after the same seat */
+    float k = fract(r.y + time * (0.10 + 0.08 * r.w)), th = r.x * 6.28318; vec3 away = vec3(cos(th), 0.35 + 0.5 * r.w, sin(th)), from = vec3(cos(th) * 1.25, 0.30 + r.w * 0.4, 0.2 + sin(th) * 0.8), aim = hot + vec3(0.0, 0.11, 0.0), skin = aim + normalize(away) * 0.13; shade = 0.6; grain = 1.1; if (k < 0.72) { float e = k / 0.72; shade *= smoothstep(0.0, 0.2, e); return vec4(mix(from, skin, e * e) + vec3(0.0, sin(3.1416 * e) * 0.12, 0.0), 0.15); }
+    float o = (k - 0.72) / 0.28; shade *= 1.0 - o; return vec4(skin + away * o * 0.35 - vec3(0.0, o * o * 0.30, 0.0), 0.9 - o); }
+  vec4 shape(float k, vec4 r) { if (k < 0.5) return voice(r); if (k < 1.5) return candles(r); if (k < 2.5) return lanes(r); if (k < 3.5) return web(r); if (k < 4.5) return stack(r); if (k < 5.5) return loop(r); if (k < 6.5) return harbour(r); return theatre(r); }
   void main() {
     vec4 s = shape(now, seed); float lit = shade, size = grain; shade = grain = 1.0; float air = 0.0;
     if (morph < 1.0) { float m = ez(morph * 1.5 - seed.w * 0.5); air = sin(3.1416 * m); vec4 o = shape(was, seed); s = mix(o, s, m); lit = mix(shade, lit, m); size = mix(grain, size, m); float c = cos(air * 1.6), d = sin(air * 1.6); s.xz = mat2(c, d, -d, c) * s.xz; s.xyz *= 1.0 + air * (seed.z - 0.2) * 1.3; }
     /* the camera: a slow walk around it, led by the hand and by the reading */
-    bool him = now < 0.5, sea = now > 5.5; float a = sea ? 0.16 * sin(time * 0.17) + lean.x * 0.22 - tell * 0.35 : him ? 0.10 * sin(time * 0.23) + lean.x * 0.18 + tell * 0.35 : time * (now < 1.5 ? 0.0 : 0.13) + lean.x * 0.4 + tell * 1.1 + (now > 0.5 && now < 1.5 ? -0.5 + 0.10 * sin(time * 0.2) - tell * 0.8 : 0.0), b = (him ? 0.02 : sea ? 0.13 : now < 1.5 ? 0.13 : 0.30) + lean.y * (him ? 0.06 : 0.16) + tell * (him ? 0.05 : 0.22), ca = cos(a), sa = sin(a), cb = cos(b), sb = sin(b);
+    bool him = now < 0.5, sea = now > 5.5; float a = sea ? 0.16 * sin(time * 0.17) + lean.x * 0.22 - tell * 0.35 : him ? 0.10 * sin(time * 0.23) + lean.x * 0.18 + tell * 0.35 : time * (now < 1.5 ? 0.0 : 0.13) + lean.x * 0.4 + tell * 1.1 + (now > 0.5 && now < 1.5 ? -0.5 + 0.10 * sin(time * 0.2) - tell * 0.8 : 0.0), b = (him ? 0.02 : now > 6.5 ? 0.34 : sea ? 0.13 : now < 1.5 ? 0.13 : 0.30) + lean.y * (him ? 0.06 : 0.16) + tell * (him ? 0.05 : 0.22), ca = cos(a), sa = sin(a), cb = cos(b), sb = sin(b);
     vec3 p = s.xyz; p.xz = vec2(p.x * ca + p.z * sa, p.z * ca - p.x * sa); p.yz = vec2(p.y * cb - p.z * sb, p.z * cb + p.y * sb);
     /* on a phone it stands in the room between the top bar and the title, however much there is */
-    float roof = 1.0 - 128.0 / view.y, room = words.y > -1.5 ? roof - words.y : 1.1; float near = 3.6 / (3.6 - p.z), unit = (phone > 0.5 ? min(view.x * 0.40, room * view.y * 0.24) : min(view.x * 0.24, view.y * 0.36)) * (1.0 + tell * 0.35) * (sea && phone > 0.5 ? 0.80 : 1.0);
-    vec2 mid = phone > 0.5 ? vec2(0.0, clamp(roof - room * 0.5, 0.1, 0.6)) : vec2(mix(0.24, 0.46, tell), mix(sea ? 0.22 : 0.14, 0.0, tell)), q = mid + p.xy * near * unit * 2.0 / view;
+    float roof = 1.0 - 128.0 / view.y, room = words.y > -1.5 ? roof - words.y : 1.1; float near = 3.6 / (3.6 - p.z), unit = (phone > 0.5 ? min(view.x * 0.40, room * view.y * 0.24) : min(view.x * 0.24, view.y * 0.36)) * (1.0 + tell * 0.35) * (now > 6.5 ? (phone > 0.5 ? 0.76 : 0.84) : sea && phone > 0.5 ? 0.80 : 1.0);
+    vec2 mid = phone > 0.5 ? vec2(0.0, clamp(roof - room * 0.5, 0.1, 0.6)) : vec2(mix(now > 6.5 ? 0.40 : 0.24, 0.46, tell), mix(now > 6.5 ? 0.24 : sea ? 0.22 : 0.14, 0.0, tell)), q = mid + p.xy * near * unit * 2.0 / view;
     /* the hand parts the dots; a touch rings through them */
     vec2 asp = vec2(view.x / view.y, 1.0), d = (q - at) * asp; float l = length(d); q += d / max(l, 0.001) / asp * exp(-l * l / 0.02) * 0.045;
     float f = length((q - touch) * asp) - wave * 1.5, ring = exp(-f * f / 0.012) * exp(-wave * 1.4) * step(wave, 4.0); q += normalize((q - touch) * asp + 0.0001) / asp * ring * 0.05;

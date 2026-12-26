@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en" class="loading">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{{fullTitle}} | Vijay Raghavan</title>
+    <meta name="description" content="{{summary}}" />
+    {{robots}}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+    <noscript><style>#load { display: none !important; } .loading { overflow: auto !important; } .loading #bar { opacity: 1 !important; }</style></noscript>
+    <script type="module" src="/src/marquee/main.ts"></script>
+  </head>
+  <body class="project film marquee" data-film="show">
+    <a class="skip" href="#main">Skip to content</a>
+    <div id="load" role="status"><p class="step">Loading Marquee</p></div>
+    <header id="bar">
+      <a class="wordmark" href="%BASE_URL%">Vijay Raghavan</a>
+      <p class="status" aria-hidden="true"></p>
+      <nav aria-label="Main"><a href="%BASE_URL%#work">All projects</a></nav>
+    </header>
+    <canvas id="server" aria-hidden="true"></canvas>
+    <main id="main">
+      <section class="cover" data-t="0">
+        <h1 class="say">Marquee</h1>
+        <div class="facts"><p class="lead">{{summary}}</p><p class="links"><a href="https://github.com/vijayraghavan66/Ticketbooking-Engine">Code</a> <a href="https://vijayraghavan66.github.io/Ticketbooking-Engine/">Project page</a></p><p class="actions begin"><a class="btn main" href="#rush">Go inside</a><a class="btn" href="#book">Book a seat</a></p></div>
+      </section>
+      <section class="beat" id="rush" data-t="1"><div><div class="in"><h2>Everyone wants the same seat</h2><p>When thousands of people try to book one seat at the same moment, a naive system can sell it twice.</p></div></div></section>
+      <section class="beat" data-t="2"><div><div class="in"><h2>Eight rows, one good seat</h2><p>This is the seat map from the app, built as a real hall. Row F, seat 7 is about to get very popular.</p></div></div></section>
+      <section class="beat" id="storm" data-t="3"><div><div class="in"><h2>2,000 requests, one seat</h2><p>They all arrive together. Exactly one succeeds, and the other 1,999 are refused.</p><p class="now js" aria-hidden="true">1 booked, 1,999 refused</p><div class="actions js"><button type="button" class="btn" id="again">Send them again</button></div></div></div></section>
+      <section class="beat" id="layers" data-t="4"><div><div class="in"><h2>Three layers guard it</h2><p>A Redis lock on the seat, optimistic locking in PostgreSQL, and a unique constraint in the database. <span class="js">Switch one off and see.</span></p><p class="now js" role="status"></p><div class="actions js" role="group" aria-label="Layers"><button type="button" class="btn small" data-wall="0" aria-pressed="true">Redis lock</button><button type="button" class="btn small" data-wall="1" aria-pressed="true">Optimistic locking</button><button type="button" class="btn small" data-wall="2" aria-pressed="true">Unique constraint</button></div></div></div></section>
+      <section class="beat" id="book" data-t="5"><div><div class="in"><h2>Now book yours</h2><p><span class="js">Pick seats in the hall. </span>A held seat is yours for five minutes. Paying twice never makes a second booking.</p><p class="now js" role="status">No seats held</p><div class="actions js"><button type="button" class="btn main small" id="pay" disabled>Confirm and pay</button><button type="button" class="btn small" id="free" disabled>Release</button><label class="pick"><span class="hide">Choose a seat from a list</span><select id="seat" class="btn small"><option value="">Seat list</option></select></label></div><p class="small js">A small demo made for this page. No money is taken.</p></div></div></section>
+      <section class="beat" id="load-test" data-t="6"><div><div class="in"><h2>Then the whole house, at once</h2><p>10,000 simulated users sent 20,031 requests in 6.6 seconds. No double bookings and no errors, on two app instances in a laptop VM with 4 CPUs and 6 GB.</p></div></div></section>
+      <section class="beat" id="end" data-t="7"><div><div class="in"><h2>And when something breaks</h2><p>If Redis, the database or an app instance fails, the system returns clear errors and stays consistent.</p><p class="actions"><a class="btn main" href="https://vijayraghavan66.github.io/Ticketbooking-Engine/">Project page</a><a class="btn" href="https://github.com/vijayraghavan66/Ticketbooking-Engine">Code</a></p></div></div></section>
+      <div class="tale" id="facts">
+        <section data-t="8"><h2>The problem</h2><p>{{problem}}</p></section>
+        <section><h2>What I built</h2><p>{{contribution}}</p><ul class="points">{{points}}</ul></section>
+        <section><h2>Built with</h2><p>{{tech}}</p></section>
+        <section><h2>About this page</h2><p>The theatre was made for this page, and the booking in it is a demo. The app itself is not hosted, and its film is made up.</p></section>
+        <section><h2>Year</h2><p>{{year}}</p></section>
+      </div>
+      <a class="onward" data-t="9" href="%BASE_URL%work/{{nextSlug}}.html"><span>Next project</span><b>{{nextTitle}}</b></a>
+    </main>
+  </body>
+</html>

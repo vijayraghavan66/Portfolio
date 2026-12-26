@@ -11,6 +11,7 @@ Checked on 24 December 2026 against the old live site and the public repositorie
 | Thozha's credits | The page says the desktop version starts from Mark LVIII by FatihMakes | From the `markthozha` README, whose licence is non-commercial with attribution. |
 | Last Saved 02:14 | "It is my own project", and why it was made ("I wanted a mystery with no menus and no narrator") | Both commits in the DetectiveGame repository are yours. The reason is written from its README, so change it if yours was different |
 | Last Saved 02:14, the numbers | Sixteen clues, three endings, ten to fifteen minutes | From the game's README |
+| Marquee | Every number and feature | From the text you sent. The year (2026) was not in it, so check that |
 | PaperTrade | "I built the trading engine and its API in Python, and the dashboard". Links to the `TradingThing` repository | I took `TradingThing` to be the paper trading app you meant. No live demo was found for either project, so the links go to GitHub. |
 | Other projects | Four entries marked "Sample" | Replace them in `content/projects.json` when you are ready. |
 | AI | "Building with AI" in the skills, "building with AI tools" on the resume | You said you like using AI. Add the tools you really use, such as an assistant or an API. |
