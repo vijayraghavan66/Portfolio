@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en" class="loading">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Marquee – High-Concurrency Ticket Booking Engine | Vijay Raghavan</title>
+    <link rel="modulepreload" crossorigin href="/Portfolio/assets/show-CdGjhAB7.js" />
+    <meta name="description" content="A ticket booking system built for big premiere rushes. Redis seat locks, optimistic locking and database constraints make sure only one buyer gets each seat." />
+    
+    <link rel="icon" href="/Portfolio/favicon.svg" type="image/svg+xml" />
+    <style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
+    <noscript><style>#load{display:none!important}.loading{overflow:auto!important}.loading #bar{opacity:1!important}</style></noscript>
+    <script type="module" crossorigin src="/Portfolio/assets/marquee-o4dgtBX1.js"></script>
+    <link rel="modulepreload" crossorigin href="/Portfolio/assets/wdth-eNOxEGHD.js">
+    <link rel="modulepreload" crossorigin href="/Portfolio/assets/preload-helper-BMHfMOh9.js">
+    <link rel="stylesheet" crossorigin href="/Portfolio/assets/wdth-o_DqZ8gB.css">
+    <link rel="stylesheet" crossorigin href="/Portfolio/assets/preload-helper-DE-naCHy.css">
+    <link rel="stylesheet" crossorigin href="/Portfolio/assets/marquee-r543QrkR.css">
+    <link rel="stylesheet" crossorigin href="/Portfolio/assets/thozha-ChseeVLf.css">
+  </head>
+  <body class="project film marquee" data-film="show">
+    <a class="skip" href="#main">Skip to content</a>
+    <div id="load" role="status"><p class="step">Loading Marquee</p></div>
+    <header id="bar">
+      <a class="wordmark" href="/Portfolio/">Vijay Raghavan</a>
+      <p class="status" aria-hidden="true"></p>
+      <nav aria-label="Main"><a href="/Portfolio/#work">All projects</a></nav>
+    </header>
+    <canvas id="server" aria-hidden="true"></canvas>
+    <main id="main">
+      <section class="cover" data-t="0">
+        <h1 class="say">Marquee</h1>
+        <div class="facts"><p class="lead">A ticket booking system built for big premiere rushes. Redis seat locks, optimistic locking and database constraints make sure only one buyer gets each seat.</p><p class="links"><a href="https://github.com/vijayraghavan66/Ticketbooking-Engine">Code</a> <a href="https://vijayraghavan66.github.io/Ticketbooking-Engine/">Project page</a></p><p class="actions begin"><a class="btn main" href="#rush">Go inside</a><a class="btn" href="#book">Book a seat</a></p></div>
+      </section>
+      <section class="beat" id="rush" data-t="1"><div><div class="in"><h2>Everyone wants the same seat</h2><p>When thousands of people try to book one seat at the same moment, a naive system can sell it twice.</p></div></div></section>
+      <section class="beat" data-t="2"><div><div class="in"><h2>Eight rows, one good seat</h2><p>This is the seat map from the app, built as a real hall. Row F, seat 7 is about to get very popular.</p></div></div></section>
+      <section class="beat" id="storm" data-t="3"><div><div class="in"><h2>2,000 requests, one seat</h2><p>They all arrive together. Exactly one succeeds, and the other 1,999 are refused.</p><p class="now js" aria-hidden="true">1 booked, 1,999 refused</p><div class="actions js"><button type="button" class="btn" id="again">Send them again</button></div></div></div></section>
+      <section class="beat" id="layers" data-t="4"><div><div class="in"><h2>Three layers guard it</h2><p>A Redis lock on the seat, optimistic locking in PostgreSQL, and a unique constraint in the database. <span class="js">Switch one off and see.</span></p><p class="now js" role="status"></p><div class="actions js" role="group" aria-label="Layers"><button type="button" class="btn small" data-wall="0" aria-pressed="true">Redis lock</button><button type="button" class="btn small" data-wall="1" aria-pressed="true">Optimistic locking</button><button type="button" class="btn small" data-wall="2" aria-pressed="true">Unique constraint</button></div></div></div></section>
+      <section class="beat" id="book" data-t="5"><div><div class="in"><h2>Now book yours</h2><p><span class="js">Pick seats in the hall. </span>A held seat is yours for five minutes. Paying twice never makes a second booking.</p><p class="now js" role="status">No seats held</p><div class="actions js"><button type="button" class="btn main small" id="pay" disabled>Confirm and pay</button><button type="button" class="btn small" id="free" disabled>Release</button><label class="pick"><span class="hide">Choose a seat from a list</span><select id="seat" class="btn small"><option value="">Seat list</option></select></label></div><p class="small js">A small demo made for this page. No money is taken.</p></div></div></section>
+      <section class="beat" id="load-test" data-t="6"><div><div class="in"><h2>Then the whole house, at once</h2><p>10,000 simulated users sent 20,031 requests in 6.6 seconds. No double bookings and no errors, on two app instances in a laptop VM with 4 CPUs and 6 GB.</p></div></div></section>
+      <section class="beat" id="end" data-t="7"><div><div class="in"><h2>And when something breaks</h2><p>If Redis, the database or an app instance fails, the system returns clear errors and stays consistent.</p><p class="actions"><a class="btn main" href="https://vijayraghavan66.github.io/Ticketbooking-Engine/">Project page</a><a class="btn" href="https://github.com/vijayraghavan66/Ticketbooking-Engine">Code</a></p></div></div></section>
+      <div class="tale" id="facts">
+        <section data-t="8"><h2>The problem</h2><p>When thousands of people try to book the same seat at once, a naive system can sell it twice. Marquee is a high-concurrency ticket booking engine, in the style of BookMyShow, that never sells the same seat twice.</p></section>
+        <section><h2>What I built</h2><p>Marquee prevents that with three layers: a Redis lock per seat, optimistic locking in PostgreSQL, and unique constraints in the database. Seats are held for 5 minutes, checkout is idempotent so retries never create duplicate bookings, and the system returns clear errors and stays consistent when Redis, the database or an app instance fails.</p><ul class="points"><li>2,000 simultaneous requests for one seat: exactly 1 succeeds, 1,999 are refused</li><li>Load test with 10,000 simulated users: 20,031 requests in 6.6s, 0 double bookings, 0 errors (two app instances on a laptop VM, 4 CPUs, 6 GB)</li><li>Idempotent checkout and automatic expiry of unpaid holds</li><li>22 automated tests using real PostgreSQL and Redis through Testcontainers</li><li>Web UI with live seat map, countdown timer, tickets and a built-in stress test</li></ul></section>
+        <section><h2>Built with</h2><p>Java 21 (virtual threads), Spring Boot 4, Spring Data JPA, PostgreSQL 17, Redis 7, Flyway, JUnit 5, Testcontainers, Docker</p></section>
+        <section><h2>About this page</h2><p>The theatre was made for this page, and the booking in it is a demo. The app itself is not hosted, and its film is made up.</p></section>
+        <section><h2>Year</h2><p>2026</p></section>
+      </div>
+      <a class="onward" data-t="9" href="/Portfolio/work/sample-database.html"><span>Next project</span><b>Sample Database Project</b></a>
+    </main>
+  </body>
+</html>
