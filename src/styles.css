@@ -114,7 +114,9 @@ html:not(.js) .js { display: none; }
 
 /* without 3D nothing needs a screen of its own */
 :is(.flat, html:not(.js)) :is(.stop, .words, .rack, #work, #contact) { width: auto; height: auto; min-height: 0; max-width: none; } :is(.flat, html:not(.js)) :is(.stop) { padding-block: 2.6rem; } :is(.flat, html:not(.js)) #contact { margin-top: 4rem; }
-.flat #server { display: none; }
+.flat #server, .stills #server, .stills .beat .js { display: none; }
+.flat #power, .stills #power { display: none; } @media (min-width: 761px) { #stills img[src*='exploded'] { object-position: 5%; } .stills .map > dl { grid-column: 1 / -1; position: absolute; left: 0; bottom: 6svh; width: 13.5rem; display: grid; gap: min(0.9rem, 1.4svh); } .stills .map dd { font-size: 1.05rem; } }
+#stills img { position: fixed; z-index: -1; inset: 0; width: 100%; height: 100vh; height: 100lvh; object-fit: cover; opacity: 0; transition: opacity 0.7s; } #stills img.on { opacity: 1; }
 
 /* project page */
 .project .cover .tag { margin-right: 0.6rem; } .project .onward { text-decoration: none; padding-bottom: 5rem; }
@@ -156,4 +158,4 @@ html:not(.js) .js { display: none; }
   }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, ::before, ::after { transition-duration: 0.01ms !important; animation: none !important; } }
-.flat #case { background: var(--bg); } .flat .cover { min-height: 70svh; } .flat .tale { gap: 3rem; padding-block: 3rem; }
+:is(.flat, .stills) #case { background: var(--bg); } .flat .cover { min-height: 70svh; } .flat .tale { gap: 3rem; padding-block: 3rem; }

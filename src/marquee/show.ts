@@ -1,6 +1,7 @@
-import { Color, NoToneMapping, PCFShadowMap, PerspectiveCamera, Vector3, WebGLRenderer, type Texture } from 'three'
+import { Color, NoToneMapping, PCFShadowMap, PerspectiveCamera, Vector3, type WebGLRenderer, type Texture } from 'three'
 import { Lens } from '../three/film'
 import { studio } from '../three/stage'
+import { begin, probe, settle, sure } from '../three/sure'
 import { clamp, during, follow, smooth } from '../thozha/kit'
 import { Hall, HOT, label, type Told } from './hall'
 import { Street } from './street'
@@ -28,20 +29,20 @@ export class Show {
   renderer: WebGLRenderer; camera = new PerspectiveCamera(34, 1, 0.05, 60); street!: Street; hall!: Hall; booth!: Booth; t = 0; ratio: number; worst = 0; onwhere?: (text: string) => void; onrefused?: (n: number) => void
   private lens: Lens; private env: Texture; private at = new Vector3(); private best: number; private box = ''; private last = 0; private clock = 0; private warmed = 0; private marks: { y: number; t: number }[] = []; private touchy = matchMedia('(pointer: coarse)').matches; private hand = { x: 0, y: 0 }; private look = { x: 0, y: 0 }; private tint = new Color('#0b0706'); private told = '?'; private storm = false; private count = -1
   constructor(private canvas: HTMLCanvasElement, private still: boolean) {
-    const r = (this.renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' })); r.toneMapping = NoToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = PCFShadowMap
+    const r = (this.renderer = begin(canvas)); r.toneMapping = NoToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = PCFShadowMap
     this.best = this.ratio = Math.min(devicePixelRatio, 2); this.lens = new Lens(this.touchy ? 14 : 30); this.env = studio(r); new ResizeObserver(() => this.measure()).observe(document.body); addEventListener('resize', () => this.measure())
     if (!still) addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') this.hand = { x: e.clientX / innerWidth - 0.5, y: e.clientY / innerHeight - 0.5 } }, { passive: true })
   }
   async prepare(step: (k: number) => void) {
     const breathe = () => new Promise((r) => setTimeout(r)); this.street = new Street(this.env, innerWidth < 760); step(0.15); await breathe(); this.hall = new Hall(this.env); this.booth = new Booth(this.hall, () => this.clock); step(0.3); await breathe(); this.box = ''; this.measure()
-    const shots = [0, 0.5, 1, 1.4, 1.7, 2, 2.4, 3, 3.5, 4, 4.5, 5, 5.6, 6, 6.6, 7, 7.7, 8]; for (const [i, t] of shots.entries()) { this.draw(t, i, 0.016); this.finish(); step(0.3 + (0.55 * (i + 1)) / shots.length); await breathe() }
+    const shots = [0, 0.5, 1, 1.4, 1.7, 2, 2.4, 3, 3.5, 4, 4.5, 5, 5.6, 6, 6.6, 7, 7.7, 8]; if (!this.still) probe(this.best, 0.6, () => { this.draw(1, 0, 0.016); this.finish() }); for (const [i, t] of shots.entries()) { this.draw(t, i, 0.016); this.finish(); step(0.3 + (0.55 * (i + 1)) / shots.length); await breathe() }
     if (!this.still) {
       const hz = await new Promise<number>((done) => { const a: number[] = []; let p = 0; const f = (n: number) => { if (p) a.push(n - p); p = n; if (a.length < 12) requestAnimationFrame(f); else done(a.sort((x, y) => x - y)[6]) }; requestAnimationFrame(f); setTimeout(() => done(16.7), 1500) }), budget = this.touchy ? 12 : hz < 10 ? 6.8 : 9.5
       const cost = (t: number) => { this.draw(t, 1, 0.016); this.finish(); const a = performance.now(); for (let i = 0; i < 3; i++) this.draw(t, 1 + i * 0.016, 0.016); this.finish(); return (performance.now() - a) / 3 }
       for (const t of [0, 1, 2, 3, 4, 5, 6]) { this.worst = Math.max(this.worst, Math.min(cost(t), cost(t))); await breathe() }
-      if (this.worst > budget) { this.ratio = Math.max(this.best * 0.6, this.best * Math.sqrt(budget / this.worst)); this.measure() }
+      if (this.worst > budget) { this.ratio = settle(this.best, this.worst, budget, 0.6); this.measure() }
     }
-    this.goal(true); this.draw(this.t, 0, 0); this.finish(); step(1)
+    this.goal(true); this.draw(this.t, 0, 0); this.finish(); sure(this.renderer); step(1)
   }
   private finish() { const gl = this.renderer.getContext(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)) }
   start() {

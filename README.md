@@ -32,6 +32,7 @@ npm ci
 npm run dev        # http://localhost:5173/Portfolio/
 npm run build      # type-check and build to dist/
 npm run preview    # serve dist/ at http://localhost:4174/Portfolio/
+npm run stills     # with the preview running: photograph every 3D scene again, for machines that cannot draw it (needs Python with Pillow)
 npm test           # browser tests against the preview build
 ```
 

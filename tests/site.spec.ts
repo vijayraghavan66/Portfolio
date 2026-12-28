@@ -124,7 +124,7 @@ test('the loading screen is made of dots, becomes the face and the name, and lea
 })
 
 test('the loading screen lets go even if the 3D never arrives', async ({ page }) => {
-  await page.route('**/stage-*.js', (r) => r.abort()); await page.goto(''); await page.locator('html.flat').waitFor(); await expect(page.locator('#load')).toBeHidden(); await page.locator('.bay').first().click(); await expect(page.locator('#case')).toBeVisible()
+  await page.route('**/stage-*.js', (r) => r.abort()); await page.goto(''); await page.locator('html:is(.flat, .stills)').waitFor(); await expect(page.locator('#load')).toBeHidden(); await page.locator('.bay').first().click(); await expect(page.locator('#case')).toBeVisible()
 })
 
 test('every skill is named on the page and on the resume', async ({ page }) => {
@@ -163,7 +163,7 @@ test('copy email copies the address', async ({ page, context }) => {
 
 test('without WebGL the page is complete, and no taller than it needs to be', async ({ page }) => {
   await page.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, t: string, ...a: unknown[]) { return t.startsWith('webgl') ? null : (g as any).call(this, t, ...a) } as never })
-  await page.goto(''); await page.locator('html.flat').waitFor()
+  await page.goto(''); await page.locator('html:is(.flat, .stills)').waitFor()
   await expect(page.locator('h1')).toBeVisible(); await expect(page.locator('.bay')).toHaveCount(projects.length)
 })
 

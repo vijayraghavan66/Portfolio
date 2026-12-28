@@ -29,7 +29,7 @@ test('the finished game can be played with keys and with buttons', async ({ page
 
 test('the story reads in full without WebGL', async ({ page }) => {
   await page.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, k: string, ...a: unknown[]) { return k.startsWith('webgl') ? null : (g as any).call(this, k, ...a) } as never })
-  await page.goto('work/thozha.html'); await page.locator('html.flat:not(.loading)').waitFor({ timeout: 15000 }); for (const h of await page.locator('.beat h2, .tale h2').all()) { await h.scrollIntoViewIfNeeded(); await expect(h).toBeVisible() } await expect(page.locator('#take')).toBeHidden()
+  await page.goto('work/thozha.html'); await page.locator('html:is(.flat, .stills):not(.loading)').waitFor({ timeout: 15000 }); for (const h of await page.locator('.beat h2, .tale h2').all()) { await h.scrollIntoViewIfNeeded(); await expect(h).toBeVisible() } await expect(page.locator('#take')).toBeHidden()
 })
 
 test.describe('without JavaScript', () => {

@@ -7,8 +7,10 @@
 .beat h2 { font-size: clamp(1.9rem, 2.9vw, 3.6rem); } .beat p { margin-top: 0.8rem; font-size: clamp(1.1rem, 1.35vw, 1.4rem); line-height: 1.4; color: #cfc7bc; } .beat .btn { margin-top: 1.3rem; } .pad { display: flex; gap: 0.4rem; } .pad[hidden] { display: none; } .pad .btn { width: 3.2rem; padding: 0; font-size: 1.2rem; margin-top: 0.6rem; }
 .beat .actions .btn { margin-top: 1.3rem; } .last { height: 230svh; } .film .tale { padding-top: 30svh; }
 :is(.flat, html:not(.js)) .beat { height: auto; } :is(.flat, html:not(.js)) .beat > div { position: static; height: auto; padding: 1.6rem 0; } .flat .last .actions { display: none; }
+/* with pictures in place of the 3D the full list is written out, and is taller than a phone */
+.stills .beat:has(.soon) { height: auto; padding-block: 40svh; } .stills .beat:has(.soon) > div { position: static; height: auto; animation: none !important; } .stills .soon { display: grid; gap: 0.9rem; } .stills .last .actions { display: none; }
 /* the walk through: what is happening now, what was said, and what you can press */
-.walk { height: 215svh; } .in { position: relative; width: 100%; } .live .in::before { content: ''; position: absolute; z-index: -1; inset: -3.5rem -5rem -3rem calc(-1 * var(--gut)); background: linear-gradient(90deg, #070605d9 62%, #07060500); mask: linear-gradient(#0000, #000 3.5rem, #000 calc(100% - 3rem), #0000); } .walk .actions .btn, .walk .btn { margin-top: 0; } .walk .actions { margin-top: 0.9rem; } .walk b { font-weight: 540; color: var(--ink); }
+.walk { height: 215svh; } .in { position: relative; width: 100%; } :is(.live, .stills) .in::before { content: ''; position: absolute; z-index: -1; inset: -3.5rem -5rem -3rem calc(-1 * var(--gut)); background: linear-gradient(90deg, #070605d9 62%, #07060500); mask: linear-gradient(#0000, #000 3.5rem, #000 calc(100% - 3rem), #0000); } .walk .actions .btn, .walk .btn { margin-top: 0; } .walk .actions { margin-top: 0.9rem; } .walk b { font-weight: 540; color: var(--ink); }
 .walk .now { display: flex; align-items: center; gap: 0.6em; margin-top: 1.2rem; font-size: 1rem; font-weight: 540; color: #9cb99a; } .now::before { content: ''; width: 0.5em; height: 0.5em; border-radius: 50%; background: currentColor; }
 .talk { width: 100%; } .talk p { width: fit-content; max-width: 24rem; margin-top: 0.45rem; font-size: 1rem; line-height: 1.4; } .talk p:empty { display: none; } .talk .note { color: #cfc7bc; }
 .talk :is(.you, .thozha) { padding: 0.5rem 0.9rem; border-radius: 1.1rem; } .talk .you { background: #9cb99a; color: #0a0c0b; border-bottom-right-radius: 0.3rem; margin-left: 1.6rem; } .talk .thozha { background: #1a201d; color: #ebefea; border-bottom-left-radius: 0.3rem; }
@@ -22,7 +24,7 @@
 .js.live #server { transition: opacity 0.3s; } .js.hop #server, .hop main { opacity: 0; } main { transition: opacity 0.3s; } .beat h2:focus { outline: none; }
 @media (max-width: 760px) {
   .film #bar { display: flex; justify-content: space-between; } .film .status { display: block; } .beat > div { max-width: none; padding-bottom: 5svh; } .beat h2 { font-size: 2rem; } .pad .btn { width: 3.6rem; min-height: 3.2rem; }
-  .walk h2 { font-size: 1.7rem; } .live .in::before { inset: -2.2rem calc(-1 * var(--gut)) -5svh; background: #070605; mask: linear-gradient(#0000, #000 2.6rem); }
+  .walk h2 { font-size: 1.7rem; } :is(.live, .stills) .in::before { inset: -2.2rem calc(-1 * var(--gut)) -5svh; background: #070605; mask: linear-gradient(#0000, #000 2.6rem); }
   .film #bar nav { display: flex; } #bar nav > a { display: none; } .film #bar { gap: 1rem; } .film .status { flex: 1; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .toc summary { min-height: 2.75rem; display: flex; align-items: center; } .film #bar { padding-block: 0.4rem; } .in > p:not(.now) { font-size: 1.02rem; margin-top: 0.5rem; } .walk .now { margin-top: 0.7rem; } .walk .actions { margin-top: 0.6rem; } .walk .column { flex-direction: row; } .talk p { font-size: 0.95rem; }
 }
 @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {

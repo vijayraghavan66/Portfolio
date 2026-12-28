@@ -1,6 +1,7 @@
-import { Color, HalfFloatType, NoToneMapping, PCFShadowMap, PerspectiveCamera, SRGBColorSpace, TextureLoader, Vector3, WebGLRenderer, WebGLRenderTarget, type Scene, type Texture } from 'three'
+import { Color, HalfFloatType, NoToneMapping, PCFShadowMap, PerspectiveCamera, SRGBColorSpace, TextureLoader, Vector3, type WebGLRenderer, WebGLRenderTarget, type Scene, type Texture } from 'three'
 import { Lens } from '../three/film'
 import { studio } from '../three/stage'
+import { begin, probe, settle, sure } from '../three/sure'
 import { clamp, during, follow, smooth, type Key } from '../thozha/kit'
 import { Flat } from './flat'
 import { Harbour, WINDOW } from './harbour'
@@ -17,7 +18,7 @@ export class Case {
   renderer: WebGLRenderer; camera = new PerspectiveCamera(34, 1, 0.05, 60); harbour!: Harbour; flat!: Flat; screen!: Screen; t = 0; ratio: number; worst = 0; onwhen?: (text: string) => void
   private lens: Lens; private env: Texture; private at = new Vector3(); private best: number; private fine: number; private box = ''; private last = 0; private warmed = 0; private marks: { y: number; t: number }[] = []; private touchy = matchMedia('(pointer: coarse)').matches; private hand = { x: 0, y: 0 }; private look = { x: 0, y: 0 }; private tint = new Color('#05070c'); private told = '?'; private view = new WebGLRenderTarget(1024, 690, { type: HalfFloatType })
   constructor(private canvas: HTMLCanvasElement, private still: boolean) {
-    const r = (this.renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' })); r.toneMapping = NoToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = PCFShadowMap
+    const r = (this.renderer = begin(canvas)); r.toneMapping = NoToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = PCFShadowMap
     this.fine = this.best = this.ratio = Math.min(devicePixelRatio, 2); this.lens = new Lens(this.touchy ? 14 : 30); this.env = studio(r); new ResizeObserver(() => this.measure()).observe(document.body); addEventListener('resize', () => this.measure())
     if (!still) addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') this.hand = { x: e.clientX / innerWidth - 0.5, y: e.clientY / innerHeight - 0.5 } }, { passive: true })
   }
@@ -32,14 +33,14 @@ export class Case {
     this.harbour = new Harbour(this.env, innerWidth < 760); await breathe(); this.screen = new Screen(art); this.flat = new Flat(this.env, art, this.view.texture); step(0.3); await breathe(); this.box = ''; this.measure()
     // What her window looks out on is the harbour itself, seen from there.
     const c = new PerspectiveCamera(44, 1024 / 690, 0.5, 900); c.position.copy(WINDOW).setX(79); this.at.set(20, 9, -34); c.lookAt(this.at); c.updateMatrixWorld(); this.harbour.update(2.3, 4, 600, c.position); this.harbour.water.render(r, this.harbour.scene, c, this.at); r.setRenderTarget(this.view); r.clear(); r.render(this.harbour.scene, c); r.setRenderTarget(null); step(0.4); await breathe()
-    const shots = [0, 0.6, 1, 1.5, 2, 2.4, 2.6, 3, 3.6, 4.2, 4.7, 5, 5.7, 6, 6.6, 7, 7.7, 8]; for (const [i, t] of shots.entries()) { this.draw(t, i, 0.016); this.finish(); step(0.4 + (0.45 * (i + 1)) / shots.length); await breathe() }
+    const shots = [0, 0.6, 1, 1.5, 2, 2.4, 2.6, 3, 3.6, 4.2, 4.7, 5, 5.7, 6, 6.6, 7, 7.7, 8]; if (!this.still) probe(this.best, 0.6, () => { this.draw(1, 0, 0.016); this.finish() }); for (const [i, t] of shots.entries()) { this.draw(t, i, 0.016); this.finish(); step(0.4 + (0.45 * (i + 1)) / shots.length); await breathe() }
     if (!this.still) {
       const hz = await new Promise<number>((done) => { const a: number[] = []; let p = 0; const f = (n: number) => { if (p) a.push(n - p); p = n; if (a.length < 12) requestAnimationFrame(f); else done(a.sort((x, y) => x - y)[6]) }; requestAnimationFrame(f); setTimeout(() => done(16.7), 1500) }), budget = this.touchy ? 12 : hz < 10 ? 6.8 : 9.5
       const cost = (t: number) => { this.draw(t, 1, 0.016); this.finish(); const a = performance.now(); for (let i = 0; i < 3; i++) this.draw(t, 1 + i * 0.016, 0.016); this.finish(); return (performance.now() - a) / 3 }
       for (const t of [0, 1, 2, 3, 5, 7]) { this.worst = Math.max(this.worst, Math.min(cost(t), cost(t))); await breathe() }
-      if (this.worst > budget) { this.ratio = Math.max(this.best * 0.6, this.best * Math.sqrt(budget / this.worst)); this.measure() }
+      if (this.worst > budget) { this.ratio = settle(this.best, this.worst, budget, 0.6); this.measure() }
     }
-    this.flat.found.fill(false); this.goal(true); this.draw(this.t, 0, 0); this.finish(); step(1)
+    this.flat.found.fill(false); this.goal(true); this.draw(this.t, 0, 0); this.finish(); sure(this.renderer); step(1)
   }
   private finish() { const gl = this.renderer.getContext(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)) }
   start() {

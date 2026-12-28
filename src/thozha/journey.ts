@@ -1,6 +1,7 @@
-import { Color, NoToneMapping, PCFShadowMap, PerspectiveCamera, Raycaster, Vector2, Vector3, WebGLRenderer, type Scene } from 'three'
+import { Color, NoToneMapping, PCFShadowMap, PerspectiveCamera, Raycaster, Vector2, Vector3, type WebGLRenderer, type Scene } from 'three'
 import { Lens } from '../three/film'
 import { studio } from '../three/stage'
+import { begin, probe, settle, sure } from '../three/sure'
 import { City, STATES, FAIL, stateAt } from './city'
 import { clamp, during, follow, Rush, smooth, type Key } from './kit'
 import { Mainboard } from './mainboard'
@@ -17,7 +18,7 @@ export class Journey {
   private lens: Lens; private rush: Rush[]; private at = new Vector3(); private best: number; private fine: number; private box = ''; private last = 0; private warmed = 0; private marks: { y: number; t: number }[] = []; private touchy = matchMedia('(pointer: coarse)').matches; private hand = { x: 0, y: 0 }; private look = { x: 0, y: 0 }; private tint = new Color('#070605')
   onstate?: (name: string, failed: boolean) => void; private told = ''
   constructor(private canvas: HTMLCanvasElement, private still: boolean) {
-    const r = (this.renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' })), small = innerWidth < 760
+    const r = (this.renderer = begin(canvas)), small = innerWidth < 760
     r.toneMapping = NoToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = PCFShadowMap; this.fine = Math.min(devicePixelRatio, 2); this.best = this.ratio = this.touchy ? Math.min(devicePixelRatio, 2) : this.fine; this.lens = new Lens(this.touchy ? 14 : 30)
     const env = studio(r); this.room = new Room(env, still); this.board = new Mainboard(env, small); this.city = new City(env, small); this.tour = new Tour(env, still, small); this.rush = [this.room, this.board, this.city, this.tour].map((p) => { const q = new Rush(small ? 900 : 1700); p.scene.add(q.points); return q })
     this.measure(); new ResizeObserver(() => this.measure()).observe(document.body); addEventListener('resize', () => this.measure())
@@ -34,14 +35,14 @@ export class Journey {
     const breathe = () => new Promise((r) => setTimeout(r)), r = this.renderer; await Promise.all([this.room.load(`${base}asker.bin`), this.city.load(`${base}crew.bin`)]); this.tour.load(this.city.vat); step(0.25); await breathe()
     for (const [i, p] of [this.room, this.board, this.city, this.tour].entries()) { r.setRenderTarget(this.lens.target); const c = r.compileAsync(p.scene, this.camera); r.setRenderTarget(null); await c; step(0.35 + i * 0.08); await breathe() }
     const now = this.t, shots = [0, 1, 2, 2.4, 2.6, 3, 3.6, 4, 4.4, 4.7, 5, 6, 7, 8, 8.7, 9, 9.7, 10, 10.6, 11, 11.7, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]
-    for (const [i, t] of shots.entries()) { this.draw(t, i, 0.016); this.finish(); step(0.6 + (0.36 * (i + 1)) / shots.length); await breathe() }
+    if (!this.still) probe(this.best, this.touchy ? 0.62 : 0.6, () => { this.draw(1, 0, 0.016); this.finish() }); for (const [i, t] of shots.entries()) { this.draw(t, i, 0.016); this.finish(); step(0.6 + (0.36 * (i + 1)) / shots.length); await breathe() }
     if (!this.still) {
       const hz = await new Promise<number>((done) => { const a: number[] = []; let p = 0; const f = (n: number) => { if (p) a.push(n - p); p = n; if (a.length < 12) requestAnimationFrame(f); else done(a.sort((x, y) => x - y)[6]) }; requestAnimationFrame(f); setTimeout(() => done(16.7), 1500) }), budget = this.touchy ? 12 : hz < 10 ? 6.8 : 9.5
       const cost = (t: number) => { this.draw(t, 1, 0.016); this.finish(); const a = performance.now(); for (let i = 0; i < 3; i++) this.draw(t, 1 + i * 0.016, 0.016); this.finish(); return (performance.now() - a) / 3 }
       for (const t of [0.6, 3, 5, 8, 16, 21]) { this.worst = Math.max(this.worst, Math.min(cost(t), cost(t))); await breathe() }
-      if (this.worst > budget) { this.ratio = Math.max(this.best * (this.touchy ? 0.62 : 0.6), this.best * Math.sqrt(budget / this.worst)); this.measure() }
+      if (this.worst > budget) { this.ratio = settle(this.best, this.worst, budget, this.touchy ? 0.62 : 0.6); this.measure() }
     }
-    this.tour.rewind(); this.t = now; this.goal(true); this.draw(this.t, 0, 0); this.finish(); step(1)
+    this.tour.rewind(); this.t = now; this.goal(true); this.draw(this.t, 0, 0); this.finish(); sure(this.renderer); step(1)
   }
   private finish() { const gl = this.renderer.getContext(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)) }
   start() {

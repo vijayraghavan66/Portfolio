@@ -53,7 +53,7 @@ test('it links to the code and the project page, and never calls it a live demo'
 
 test('it reads in full without WebGL', async ({ page }) => {
   await page.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, k: string, ...a: unknown[]) { return k.startsWith('webgl') ? null : (g as any).call(this, k, ...a) } as never })
-  await page.goto('work/marquee.html'); await page.locator('html.flat:not(.loading)').waitFor({ timeout: 15000 }); for (const h of await page.locator('.beat h2, .tale h2').all()) { await h.scrollIntoViewIfNeeded(); await expect(h).toBeVisible() } await expect(page.locator('main button:visible, main select:visible')).toHaveCount(0)
+  await page.goto('work/marquee.html'); await page.locator('html:is(.flat, .stills):not(.loading)').waitFor({ timeout: 15000 }); for (const h of await page.locator('.beat h2, .tale h2').all()) { await h.scrollIntoViewIfNeeded(); await expect(h).toBeVisible() } await expect(page.locator('main button:visible, main select:visible')).toHaveCount(0)
 })
 
 test.describe('without JavaScript', () => {

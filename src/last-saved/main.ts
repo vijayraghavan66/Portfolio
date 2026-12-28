@@ -3,6 +3,7 @@ import '../styles.css'
 import '../thozha/thozha.css'
 import './case.css'
 import { dot, line as rule, words } from '../three/dots'
+import { stills } from '../three/stills'
 import type { Case } from './film'
 
 const root = document.documentElement, still = matchMedia('(prefers-reduced-motion: reduce)').matches, pause = (ms: number) => new Promise((r) => setTimeout(r, ms)); root.classList.add('js')
@@ -24,7 +25,7 @@ async function film() {
     const [{ Case }] = await Promise.all([import('./film'), font]); fill(0.3); await pause(500)
     const j = new Case(canvas, still); fill(0.4); await pause(30); await j.prepare(import.meta.env.BASE_URL, (k) => fill(0.4 + k * 0.55)); await count; fill(1); if (!still) await Promise.race([full, pause(2600)])
     j.onwhen = (t) => (status.textContent = t); j.measure(); j.start(); root.classList.add('live'); hands(j); jumps(j); if (new URLSearchParams(location.search).has('debug')) Object.assign(window, { journey: j, took: performance.now() - begun })
-  } catch (e) { console.warn('3D is off:', e); root.classList.add('flat') }
+  } catch (e) { console.warn('3D is off:', e); await stills() }
   root.classList.replace('loading', 'opening'); setTimeout(() => { root.classList.remove('opening'); gone() }, 900)
 }
 

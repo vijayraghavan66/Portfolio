@@ -42,7 +42,7 @@ test('it leads to the real game and gives no answer away', async ({ page }) => {
 
 test('it reads in full without WebGL', async ({ page }) => {
   await page.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, k: string, ...a: unknown[]) { return k.startsWith('webgl') ? null : (g as any).call(this, k, ...a) } as never })
-  await page.goto('work/last-saved.html'); await page.locator('html.flat:not(.loading)').waitFor({ timeout: 15000 }); for (const h of await page.locator('.beat h2, .tale h2').all()) { await h.scrollIntoViewIfNeeded(); await expect(h).toBeVisible() } await expect(page.locator('.asked')).toBeVisible(); await expect(page.locator('#apart')).toBeHidden()
+  await page.goto('work/last-saved.html'); await page.locator('html:is(.flat, .stills):not(.loading)').waitFor({ timeout: 15000 }); for (const h of await page.locator('.beat h2, .tale h2').all()) { await h.scrollIntoViewIfNeeded(); await expect(h).toBeVisible() } await page.locator('#board').evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' })); /* a part fades once it has scrolled past */ await expect(page.locator('.asked')).toBeVisible(); await expect(page.locator('#apart')).toBeHidden()
 })
 
 test.describe('without JavaScript', () => {

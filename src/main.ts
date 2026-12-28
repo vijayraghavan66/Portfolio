@@ -34,6 +34,7 @@ if (name) {
     addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || scrollY > innerHeight) return; const r = name.getBoundingClientRect(); x = e.clientX; goal = e.clientY > r.top - 60 ? 1 : 0; if (!busy) { busy = true; requestAnimationFrame(step) } }, { passive: true })
   }
 }
+import { stills } from './three/stills'
 import { dot, line as rule, words } from './three/dots'
 // The loading screen is a thin line and the request under it, both made of dots. It runs in its own thread, so it stays smooth while everything else is being prepared.
 const load = document.querySelector<HTMLElement>('#load'), waiting = () => root.classList.contains('loading')
@@ -161,6 +162,6 @@ async function server() {
     fit(); 
     await reveal(() => { stage.play(); stage.start() }); if (!root.classList.contains('playing')) stage.start(); root.classList.add('live'); if (box?.open) page!.focus({ preventScroll: true }) // it could not take focus behind the loading screen
     if (new URLSearchParams(location.search).has('debug')) Object.assign(window, { stage })
-  } catch (e) { console.warn('3D is off:', e); root.classList.add('flat'); void font.finally(reveal) }
+  } catch (e) { console.warn('3D is off:', e); void stills().finally(() => font.finally(reveal)) }
 }
 void server()

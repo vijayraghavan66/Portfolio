@@ -7,6 +7,8 @@
     <meta name="description" content="{{summary}}" />
     {{robots}}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- The loading screen never stays longer than this, whatever happens to the rest. -->
+    <script>setTimeout(function () { document.documentElement.classList.remove('loading') }, 20000)</script>
     <noscript><style>#load { display: none !important; } .loading { overflow: auto !important; } .loading #bar { opacity: 1 !important; }</style></noscript>
     <script type="module" src="/src/last-saved/main.ts"></script>
   </head>

@@ -2,6 +2,7 @@ import '@fontsource-variable/archivo/wdth.css'
 import '../styles.css'
 import './thozha.css'
 import { dot, line as rule, words } from '../three/dots'
+import { stills } from '../three/stills'
 
 const root = document.documentElement, still = matchMedia('(prefers-reduced-motion: reduce)').matches, pause = (ms: number) => new Promise((r) => setTimeout(r, ms)); root.classList.add('js')
 const load = document.querySelector<HTMLElement>('#load')!, status = document.querySelector<HTMLElement>('.status')!
@@ -23,7 +24,7 @@ async function film() {
     const j = new Journey(canvas, still); fill(0.45); await pause(30); await j.prepare(import.meta.env.BASE_URL, (k) => fill(0.45 + k * 0.5)); await spell; fill(1); if (!still) await Promise.race([full, pause(2600)])
     j.onstate = (name, bad) => { status.textContent = name ? (bad ? 'Check failed' : name) : ''; status.dataset.state = bad ? 'failed' : name.startsWith('Waiting') ? 'waiting' : '' }
     j.measure(); j.start(); root.classList.add('live'); play(j); walk(j); hops(j); if (new URLSearchParams(location.search).has('debug')) Object.assign(window, { journey: j, took: performance.now() - begun })
-  } catch (e) { console.warn('3D is off:', e); root.classList.add('flat') }
+  } catch (e) { console.warn('3D is off:', e); await stills() }
   root.classList.replace('loading', 'opening'); setTimeout(() => { root.classList.remove('opening'); gone() }, 900)
 }
 

@@ -1,6 +1,7 @@
-import { AmbientLight, BackSide, Color, DirectionalLight, Fog, Mesh, MeshBasicMaterial, MeshStandardMaterial, NoToneMapping, PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Raycaster, Scene, SphereGeometry, SpotLight, Vector2, Vector3, WebGLRenderer, type Texture } from 'three'
+import { AmbientLight, BackSide, Color, DirectionalLight, Fog, Mesh, MeshBasicMaterial, MeshStandardMaterial, NoToneMapping, PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Raycaster, Scene, SphereGeometry, SpotLight, Vector2, Vector3, type Texture, type WebGLRenderer } from 'three'
 import { Floor, Lens } from './film'
 import { mix, pose, type Pose } from './poses'
+import { begin, probe, settle, sure } from './sure'
 import { Portrait, type Place } from './portrait'
 import { World } from './world'
 import { D, H, W, makeServer, type Server } from './server'
@@ -24,7 +25,7 @@ export class Stage {
   private touchy = matchMedia('(pointer: coarse)').matches; private press = 0; private pick = new Raycaster()
 
   constructor(private canvas: HTMLCanvasElement, titles: string[], private still: boolean, private kinds: number[] = []) {
-    const r = (this.renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }))
+    const r = (this.renderer = begin(canvas))
     r.toneMapping = NoToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = PCFShadowMap; r.shadowMap.autoUpdate = false; this.scene.background = new Color('#070605'); this.scene.fog = new Fog('#070605', 13, 30)
     this.fine = Math.min(devicePixelRatio, this.touchy ? 2.5 : 2); this.ratio = Math.min(devicePixelRatio, 2); this.best = this.ratio; this.lens = new Lens(matchMedia('(pointer: coarse)').matches ? 14 : 30)
     this.server = makeServer(studio(r), titles)
@@ -53,16 +54,17 @@ export class Stage {
     shots.forEach((s, i) => { all.push(s); if (shots[i + 1]) all.push(mix(s, shots[i + 1], 0.5)) }); if (document.querySelector('#case')) all.push(pose('open-0', phone), pose('open-4', phone))
     this.power = 1; let worst = 0
     if (document.querySelector('#case, [data-bay]')) { this.world.enter(0, true); this.draw(0.016, 0); this.finish(); this.world.leave(true) }
+    if (!this.still) probe(this.best, this.touchy ? 0.7 : 0.6, () => { this.cur = all[Math.min(2, all.length - 1)]; this.draw(0.016, 0); this.finish() })
     for (const [i, s] of all.entries()) { this.cur = s; this.draw(0.016, i); this.finish(); step(0.65 + (0.3 * (i + 1)) / all.length); await breathe() }
     // Then see how fast this device really is, and settle on a size it can hold everywhere. Changing it later would itself be a stutter.
     if (!this.still) {
       const hz = await refresh(), budget = this.touchy ? 12 : hz < 10 ? 6.8 : 9 /* a phone's chip idles low while it loads, so it is faster than it looks here */; this.tick = this.touchy ? Math.max(hz, 16.7) : hz
       const cost = (s: Pose) => { this.cur = s; this.draw(0.016, 1); this.finish(); const a = performance.now(); for (let i = 0; i < 2; i++) this.draw(0.016, 1 + i * 0.016); this.finish(); return (performance.now() - a) / 2 }
       const heavy = shots.filter((s) => s.alive && s.sy < 1).map((s) => [cost(s), s] as const).sort((a, b) => b[0] - a[0]).slice(0, 3); await breathe()
-      worst = Math.max(...heavy.map(([, s]) => Math.min(cost(s), cost(s)))); const least = this.best * (this.touchy ? 0.7 : hz < 10 ? 0.75 : 0.6)
-      if (worst > budget) { this.ratio = Math.max(least, this.best * Math.sqrt(budget / worst)); this.measure(); this.cur = heavy[0][1]; this.draw(0.016, 1); this.finish() }
+      worst = Math.max(...heavy.map(([, s]) => Math.min(cost(s), cost(s)))); 
+      if (worst > budget) { this.ratio = settle(this.best, worst, budget, this.touchy ? 0.7 : hz < 10 ? 0.75 : 0.6); this.measure(); this.cur = heavy[0][1]; this.draw(0.016, 1); this.finish() }
     }
-    this.power = 0; this.cur = now; this.portrait?.reset(); this.world.leave(true); if (this.shown >= 0) this.world.enter(this.kinds[this.shown] ?? 0, this.still); this.draw(0, 0); this.finish(); this.worst = worst; step(1)
+    this.power = 0; this.cur = now; this.portrait?.reset(); this.world.leave(true); if (this.shown >= 0) this.world.enter(this.kinds[this.shown] ?? 0, this.still); this.draw(0, 0); this.finish(); this.worst = worst; sure(r); step(1)
   }
   /** The opening. */
   play() { this.portrait?.play(); const go = () => this.portrait?.hurry(); for (const e of ['wheel', 'touchmove', 'pointerdown', 'keydown']) addEventListener(e, go, { passive: true, once: true }) }
