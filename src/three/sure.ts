@@ -2,10 +2,14 @@ import { WebGLRenderer } from 'three'
 
 /** Drawing done by the processor: real, but seconds a frame at this size. */
 const SOFT = /swiftshader|llvmpipe|softpipe|software|basic render/i
+const broken = new WeakSet<WebGLRenderer>()
 /** Every 3D page starts here. It refuses a machine that has no graphics card to draw with, and speaks up if the card goes away later. */
 export function begin(canvas: HTMLCanvasElement) {
   const r = new WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }), gl = r.getContext(), info = gl.getExtension('WEBGL_debug_renderer_info')
-  canvas.addEventListener('webglcontextlost', () => { r.setAnimationLoop(null); dispatchEvent(new Event('dark')) })
+  const dark = () => { r.setAnimationLoop(null); dispatchEvent(new Event('dark')) }
+  canvas.addEventListener('webglcontextlost', dark)
+  // Some phones reject a shader and then draw nothing, without throwing anything.
+  r.debug.onShaderError = (g, program) => { console.warn('A shader would not build:', g.getProgramInfoLog(program)); broken.add(r); dark() }
   if (SOFT.test(String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)))) throw new Error('No graphics card')
   return r
 }
@@ -21,5 +25,5 @@ export function probe(best: number, floor: number, frame: () => void) {
   frame(); let ms = Infinity; for (let i = 0; i < 2; i++) { const a = performance.now(); frame(); ms = Math.min(ms, performance.now() - a) }
   settle(best, ms, 0, floor)
 }
-/** The card can go away in the middle of the preparation too. */
-export function sure(r: WebGLRenderer) { if (r.getContext().isContextLost()) throw new Error('The graphics card went away') }
+/** The card can go away, or refuse a shader, in the middle of the preparation too. */
+export function sure(r: WebGLRenderer) { if (r.getContext().isContextLost()) throw new Error('The graphics card went away'); if (broken.has(r)) throw new Error('A shader would not build') }

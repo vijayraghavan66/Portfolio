@@ -14,3 +14,10 @@ export async function stills() {
   document.querySelector('#server')!.after(box); root.classList.replace('flat', 'stills'); root.classList.remove('live', 'playing'); pick(); addEventListener('scroll', pick, { passive: true }); addEventListener('resize', pick)
 }
 addEventListener('dark', () => void stills())
+// A slow phone or line can take long to build the 3D: show the first picture until it arrives.
+setTimeout(() => {
+  const root = document.documentElement, first = document.querySelector<HTMLElement>('[data-pose], [data-t]')
+  if (begun || !first || root.classList.contains('live')) return
+  const page = location.pathname.match(/work\/([\w-]+)/)?.[1] ?? 'home', end = innerWidth < 760 ? '-m.webp' : '.webp'
+  document.querySelector('#server')?.after(Object.assign(new Image(), { id: 'meanwhile', alt: '', src: `${import.meta.env.BASE_URL}still/${page}-${first.dataset.pose ?? first.dataset.t}${end}` }))
+}, 8000)

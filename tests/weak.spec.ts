@@ -38,3 +38,18 @@ test('without 3D and without the pictures the words are still there', async ({ p
 test('the loading screen leaves even if the code never arrives', async ({ page }) => {
   await page.clock.install(); await page.route('**/assets/*.js', (r) => r.abort()); for (const at of ['', 'work/thozha.html', 'work/last-saved.html', 'work/marquee.html']) { await page.goto(at, { waitUntil: 'domcontentloaded' }); await page.clock.runFor(21_000); await expect(page.locator('#load')).toBeHidden(); await expect(page.locator('h1')).toBeVisible() }
 })
+
+test('a phone that rejects a shader gets the pictures, not a black screen', async ({ page }) => {
+  await page.addInitScript(() => { const P = WebGL2RenderingContext.prototype, g = P.shaderSource; P.shaderSource = function (s, code) { g.call(this, s, code + '\nbroken') } })
+  for (const at of ['', 'work/thozha.html', 'work/last-saved.html', 'work/marquee.html']) { await page.goto(at); await pictured(page) }
+})
+
+test('a slow load shows a picture until the 3D arrives', async ({ page }) => {
+  test.setTimeout(90_000)
+  await page.route(/\/assets\/(stage|journey)-.*\.js$/, async (r) => { await new Promise((z) => setTimeout(z, 22000)); await r.continue() })
+  for (const at of ['', 'work/thozha.html']) {
+    await page.goto(at, { waitUntil: 'domcontentloaded' }); await expect(page.locator('#meanwhile')).toBeVisible({ timeout: 12000 })
+    await expect.poll(() => page.locator('#meanwhile').evaluate((e: HTMLImageElement) => e.naturalWidth)).toBeGreaterThan(300)
+    await page.locator('html.live').waitFor({ timeout: 40000 }); await expect(page.locator('#meanwhile')).toBeHidden()
+  }
+})
